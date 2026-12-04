@@ -5,6 +5,9 @@ name: Build macOS app
 
 on:
   workflow_dispatch:
+  # TEMP: run from the branch before the workflow is on main. Remove after testing.
+  push:
+    branches: [feat/whisper]
 
 jobs:
   build:

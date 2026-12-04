@@ -10,6 +10,10 @@ on:
         description: whisper.cpp tag to build (keep in sync with WHISPER_BUILD in scripts/setup-whisper.mjs)
         required: true
         default: b5907
+  # TEMP: run from the branch before the workflow is on main. Remove after testing.
+  push:
+    branches: [feat/whisper]
+    paths: [.github/workflows/whisper-cli-macos.yml]
 
 permissions:
   contents: write
@@ -18,7 +22,7 @@ jobs:
   build:
     runs-on: macos-latest
     env:
-      TAG: ${{ inputs.whisper_tag }}
+      TAG: ${{ inputs.whisper_tag || 'b5907' }} # inputs is empty on push.
       ASSET: whisper-cli-macos-universal.tar.gz
       COMMON_FLAGS: >-
         -DCMAKE_BUILD_TYPE=Release
