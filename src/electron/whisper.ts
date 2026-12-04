@@ -16,9 +16,14 @@ function whisperDir(): string {
 function cliPath(): string {
   const exe = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli";
   const bundled = path.join(whisperDir(), "bin", exe);
-  // TODO: This very likely won't work. Fix it later.
-  // Fall back to PATH (e.g. "brew install whisper-cpp" on macOS).
-  return existsSync(bundled) ? bundled : exe;
+  if (existsSync(bundled)) return bundled;
+  if (process.platform === "darwin") {
+    const brew = ["/opt/homebrew/bin", "/usr/local/bin"]
+      .map((dir) => path.join(dir, exe))
+      .find(existsSync);
+    if (brew) return brew;
+  }
+  return exe;
 }
 
 function modelPath(): string {

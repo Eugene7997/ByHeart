@@ -20,6 +20,10 @@ import { fileURLToPath } from "node:url";
 const WHISPER_BUILD = "b5907";
 const RELEASE_URL = `https://github.com/ggml-org/whisper.cpp/releases/download/${WHISPER_BUILD}`;
 const MODEL_URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main";
+// whisper.cpp ships no macOS CLI,
+// we use GitHub Actions to build our own
+const MAC_REPO = "Eugene7997/ByHeart";
+const MAC_ASSET = "whisper-cli-macos-universal.tar.gz";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const whisperDir = path.join(root, "resources", "whisper");
@@ -36,7 +40,45 @@ function binaryAsset() {
     return "whisper-bin-ubuntu-x64.tar.gz";
   if (platform === "linux" && arch === "arm64")
     return "whisper-bin-ubuntu-arm64.tar.gz";
+  if (platform === "darwin") return MAC_ASSET; 
   return null;
+}
+
+async function fetchBinary(asset, dest) {
+  if (asset !== MAC_ASSET) return download(`${RELEASE_URL}/${asset}`, dest);
+  const tag = `whisper-cli-${WHISPER_BUILD}`;
+  // public repo
+  try {
+    return await download(
+      `https://github.com/${MAC_REPO}/releases/download/${tag}/${asset}`,
+      dest,
+    );
+  } catch {
+    // TODO: Temp solution, while the repo is private, let gh handle auth 
+    console.log(`Public download failed, retrying with the GitHub CLI`);
+  }
+  try {
+    execFileSync(
+      "gh",
+      [
+        "release",
+        "download",
+        tag,
+        "-R",
+        MAC_REPO,
+        "-p",
+        asset,
+        "-O",
+        dest,
+      ],
+      { stdio: "inherit" },
+    );
+  } catch (err) {
+    throw new Error(
+      `Could not download ${asset} with the GitHub CLI. Install gh and run "gh auth login", ` +
+        `and make sure the "Build whisper-cli (macOS)" workflow has run for ${WHISPER_BUILD}.\n${err.message}`,
+    );
+  }
 }
 
 async function download(url, dest) {
@@ -80,7 +122,7 @@ async function setupBinary() {
   if (!asset) {
     console.warn(
       `No prebuilt whisper.cpp binary for ${process.platform}/${process.arch}.\n` +
-        `Build it (or "brew install whisper-cpp" on macOS) and copy whisper-cli into ${binDir}.`,
+        `Build it and copy whisper-cli into ${binDir}.`,
     );
     return;
   }
@@ -88,7 +130,7 @@ async function setupBinary() {
   mkdirSync(tmp, { recursive: true });
   try {
     const archive = path.join(tmp, asset);
-    await download(`${RELEASE_URL}/${asset}`, archive);
+    await fetchBinary(asset, archive);
     const out = path.join(tmp, "out");
     mkdirSync(out);
     extract(archive, out);
