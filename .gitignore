@@ -29,3 +29,8 @@ dist
 .agents/
 skills-lock.json
 
+# personal notes
+personal_notes/
+
+# whisper.cpp binaries and models (npm run setup:whisper)
+resources/whisper/
