@@ -1,0 +1,43 @@
+# Builds the ad-hoc signed macOS DMGs (arm64 + x64). No Apple Developer account
+# is used, so users see a one-time "Open Anyway" prompt on first launch.
+# Needs the whisper-cli release from whisper-cli-macos.yml to exist first.
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fetch whisper-cli and model
+        env:
+          GH_TOKEN: ${{ github.token }} # Needed while the repo is private.
+        run: npm run setup:whisper
+
+      - name: Build DMGs
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false" # Don't look for a Developer ID; use the ad-hoc identity.
+        run: npm run dist:mac
+
+      - name: Check signatures
+        run: |
+          for app in dist/mac*/ByHeart.app; do
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --verify --verbose=2 "$app/Contents/Resources/whisper/bin/whisper-cli"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ByHeart-macos
+          path: dist/*.dmg
+          if-no-files-found: error

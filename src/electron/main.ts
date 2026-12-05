@@ -1,7 +1,8 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import path from "path";
 import { registerScriptIpc } from "./scriptIpc.js";
 import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
+import { transcribe } from "./whisper.js";
 
 function createMainWindow() {
   return new BrowserWindow({
@@ -24,6 +25,10 @@ function loadUi(window: BrowserWindow) {
 }
 
 registerScriptIpc();
+
+ipcMain.handle("whisper:transcribe", (_event, wav: ArrayBuffer) =>
+  transcribe(new Uint8Array(wav)),
+);
 
 app.on("ready", () => {
   const mainWindow = createMainWindow();

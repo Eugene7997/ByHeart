@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "transpile:electron": "tsc --project src/electron/tsconfig.json",
     "postinstall": "electron-builder install-app-deps",
+    "setup:whisper": "node scripts/setup-whisper.mjs",
     "dist:win": "npm run transpile:electron && npm run build && electron-builder --win",
     "dist:mac": "npm run transpile:electron && npm run build && electron-builder --mac",
     "dist:linux": "npm run transpile:electron && npm run build && electron-builder --linux",

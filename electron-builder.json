@@ -6,12 +6,19 @@
     "output": "dist"
   },
   "files": ["dist-electron", "dist-react"],
+  "extraResources": [{ "from": "resources/whisper", "to": "whisper" }],
   "icon": "./icon.png",
   "win": {
     "target": ["msi", "portable"]
   },
   "mac": {
-    "target": "dmg"
+    "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+    "category": "public.app-category.productivity",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "extendInfo": {
+      "NSMicrophoneUsageDescription": "ByHeart uses the microphone to transcribe your speech."
+    }
   },
   "linux": {
     "target": "AppImage",
