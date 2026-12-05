@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react'
+import { useDropzone, type FileRejection } from 'react-dropzone'
+import type {
+  AcceptedFileTypes,
+  IngestResult,
+  Script,
+} from '../shared/scriptApi'
+import './ScriptLoader.css'
+
+type LoadState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'loaded'; script: Script }
+  | { status: 'error'; message: string }
+
+function ScriptLoader() {
+  const [state, setState] = useState<LoadState>({ status: 'idle' })
+  const [accept, setAccept] = useState<AcceptedFileTypes | null>(null)
+  const [noItemsDragged, setNoItemsDragged] = useState(0)
+
+  useEffect(() => {
+    window.scripts.acceptedFileTypes().then(setAccept)
+  }, [])
+
+  async function load(request: () => Promise<IngestResult>) {
+    const previous = state
+    setState({ status: 'loading' })
+    const result = await request()
+    switch (result.status) {
+      case 'ok':
+        setState({ status: 'loaded', script: result.script })
+        break
+      case 'canceled':
+        setState(previous)
+        break
+      case 'error':
+        setState({ status: 'error', message: result.message })
+        break
+    }
+  }
+
+  // One handler for both outcomes. With multiple: false, react-dropzone accepts
+  // the first file and rejects the rest, so onDropAccepted and onDropRejected
+  // would both fire for a multi-file drop.
+  function onDrop(accepted: File[], rejected: FileRejection[]) {
+    const files = [...accepted, ...rejected.map((r) => r.file)]
+    if (files.length === 0) return
+    if (files.length > 1) {
+      setState({ status: 'error', message: 'Drop one script at a time.' })
+      return
+    }
+    // A rejected single file has an unsupported type. The main process refuses
+    // it before reading anything and owns the wording, so let it explain.
+    load(() => window.scripts.ingestDroppedFile(files[0]))
+  }
+
+  // Note: react-dropzone adds a `path` property to dropped files, but it is
+  // only "./name.txt". The preload resolves the real path with webUtils.
+  const { getRootProps, isDragActive, isDragReject } = useDropzone({
+    accept: accept ?? undefined,
+    multiple: false,
+    // Opening goes through the native dialog in the main process instead.
+    noClick: true,
+    noKeyboard: true,
+    // Pasted files may not map to a real path on disk. Revisit if wanted.
+    noPaste: true,
+    disabled: accept === null || state.status === 'loading',
+    onDragEnter: (e) => setNoItemsDragged(e.dataTransfer?.items.length ?? 0),
+    onDrop,
+  })
+
+  const formats = accept ? [...new Set(Object.values(accept).flat())] : []
+  const hoverMessage =
+    noItemsDragged > 1
+      ? 'Drop one script at a time'
+      : isDragReject
+        ? `Only ${formats.join(', ')} files are supported`
+        : 'Drop to load script'
+
+  return (
+    <section
+      {...getRootProps({
+        className: `ingest${isDragActive ? ' is-dragging' : ''}`,
+      })}
+    >
+      <header className="ingest-header">
+        <div>
+          <h2>Load a script</h2>
+          <p>
+            Drop a file here or open one.
+            {formats.length > 0 && <> Supported: {formats.join(', ')}</>}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => load(window.scripts.open)}
+          disabled={state.status === 'loading'}
+        >
+          Open script…
+        </button>
+      </header>
+
+      {state.status === 'loading' && <p className="status">Reading file…</p>}
+
+      {state.status === 'error' && (
+        <p className="status error" role="alert">
+          {state.message}
+        </p>
+      )}
+
+      {state.status === 'loaded' && <ScriptPreview script={state.script} />}
+
+      {isDragActive && (
+        <div
+          className={`drop-overlay${isDragReject ? ' is-reject' : ''}`}
+          aria-hidden="true"
+        >
+          {hoverMessage}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`
+}
+
+function ScriptPreview({ script }: { script: Script }) {
+  return (
+    <div className="preview">
+      <h3>{script.title}</h3>
+      <p className="meta">
+        .{script.format} · {plural(script.paragraphs.length, 'paragraph')} ·{' '}
+        {plural(script.wordCount, 'word')}
+      </p>
+      <div className="paragraphs">
+        {script.paragraphs.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default ScriptLoader
