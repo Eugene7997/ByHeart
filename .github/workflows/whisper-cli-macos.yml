@@ -1,0 +1,74 @@
+# Builds a self-contained universal (arm64 + x86_64) whisper-cli for macOS and
+# publishes it as a release asset, because whisper.cpp ships no macOS CLI build.
+# scripts/setup-whisper.mjs downloads it on macOS.
+name: Build whisper-cli (macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      whisper_tag:
+        description: whisper.cpp tag to build (keep in sync with WHISPER_BUILD in scripts/setup-whisper.mjs)
+        required: true
+        default: b5907
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ inputs.whisper_tag }}
+      ASSET: whisper-cli-macos-universal.tar.gz
+      COMMON_FLAGS: >-
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+        -DBUILD_SHARED_LIBS=OFF
+        -DGGML_NATIVE=OFF
+        -DGGML_METAL=ON
+        -DGGML_METAL_EMBED_LIBRARY=ON
+        -DWHISPER_SDL2=OFF
+        -DWHISPER_BUILD_TESTS=OFF
+    steps:
+      - name: Fetch whisper.cpp source
+        run: git clone --depth 1 --branch "$TAG" https://github.com/ggml-org/whisper.cpp.git src
+
+      - name: Build arm64
+        run: |
+          cmake -S src -B build-arm64 $COMMON_FLAGS -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build build-arm64 --config Release --target whisper-cli -j "$(sysctl -n hw.ncpu)"
+
+      - name: Build x86_64
+        run: |
+          cmake -S src -B build-x86_64 $COMMON_FLAGS -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON
+          cmake --build build-x86_64 --config Release --target whisper-cli -j "$(sysctl -n hw.ncpu)"
+
+      - name: Merge into a universal binary
+        run: |
+          mkdir -p out
+          lipo -create build-arm64/bin/whisper-cli build-x86_64/bin/whisper-cli -output out/whisper-cli
+          codesign --force --sign - out/whisper-cli
+          lipo -info out/whisper-cli
+          echo "Linked libraries (should be system only):"
+          otool -L out/whisper-cli
+
+      - name: Smoke test (arm64 slice)
+        run: |
+          curl -fsSL -o tiny.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
+          out/whisper-cli -m tiny.bin -f src/samples/jfk.wav -nt -np | tee transcript.txt
+          grep -qi "country" transcript.txt
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf "$ASSET" -C out whisper-cli
+          RELEASE="whisper-cli-$TAG"
+          if gh release view "$RELEASE" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE" "$ASSET" --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE" "$ASSET" -R "$GITHUB_REPOSITORY" \
+              --title "whisper-cli $TAG (macOS universal)" \
+              --notes "whisper-cli built from ggml-org/whisper.cpp@$TAG. Static, Metal embedded, arm64 + x86_64."
+          fi
