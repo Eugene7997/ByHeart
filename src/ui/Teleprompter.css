@@ -1,0 +1,47 @@
+.teleprompter {
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .progress {
+    font-size: 15px;
+  }
+
+  .script {
+    max-height: 60svh;
+    overflow-y: auto;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 28px;
+    line-height: 1.5;
+    color: var(--text-h);
+
+    p + p {
+      margin-top: 1em;
+    }
+  }
+
+  .word {
+    transition: color 0.2s, background-color 0.2s;
+    border-radius: 4px;
+  }
+  .word.done {
+    color: #12b76a;
+  }
+  .word.skipped {
+    color: #f79009;
+    text-decoration: underline dotted;
+  }
+  .word.current {
+    background: var(--accent-bg);
+  }
+
+  .heard {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+}

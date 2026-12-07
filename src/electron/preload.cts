@@ -11,7 +11,8 @@ const scripts: ScriptApi = {
 };
 
 const whisper: WhisperApi = {
-  transcribe: (wav) => ipcRenderer.invoke("whisper:transcribe", wav),
+  transcribe: (wav, prompt) =>
+    ipcRenderer.invoke("whisper:transcribe", wav, prompt),
 };
 
 contextBridge.exposeInMainWorld("scripts", scripts);

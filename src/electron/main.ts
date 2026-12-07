@@ -2,7 +2,11 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import path from "path";
 import { registerScriptIpc } from "./scriptIpc.js";
 import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
-import { transcribe } from "./whisper.js";
+import {
+  preloadWhisperModel,
+  stopWhisperServer,
+  transcribe,
+} from "./whisper.js";
 
 function createMainWindow() {
   return new BrowserWindow({
@@ -26,11 +30,16 @@ function loadUi(window: BrowserWindow) {
 
 registerScriptIpc();
 
-ipcMain.handle("whisper:transcribe", (_event, wav: ArrayBuffer) =>
-  transcribe(new Uint8Array(wav)),
+ipcMain.handle(
+  "whisper:transcribe",
+  (_event, wav: ArrayBuffer, prompt: unknown) =>
+    transcribe(wav, typeof prompt === "string" ? prompt : undefined),
 );
 
+app.on("will-quit", stopWhisperServer);
+
 app.on("ready", () => {
+  preloadWhisperModel();
   const mainWindow = createMainWindow();
   preventDroppedFilesFromReplacingUi(mainWindow);
   loadUi(mainWindow);

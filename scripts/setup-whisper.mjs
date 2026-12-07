@@ -40,7 +40,7 @@ function binaryAsset() {
     return "whisper-bin-ubuntu-x64.tar.gz";
   if (platform === "linux" && arch === "arm64")
     return "whisper-bin-ubuntu-arm64.tar.gz";
-  if (platform === "darwin") return MAC_ASSET; 
+  if (platform === "darwin") return MAC_ASSET;
   return null;
 }
 
@@ -54,23 +54,13 @@ async function fetchBinary(asset, dest) {
       dest,
     );
   } catch {
-    // TODO: Temp solution, while the repo is private, let gh handle auth 
+    // TODO: Temp solution, while the repo is private, let gh handle auth
     console.log(`Public download failed, retrying with the GitHub CLI`);
   }
   try {
     execFileSync(
       "gh",
-      [
-        "release",
-        "download",
-        tag,
-        "-R",
-        MAC_REPO,
-        "-p",
-        asset,
-        "-O",
-        dest,
-      ],
+      ["release", "download", tag, "-R", MAC_REPO, "-p", asset, "-O", dest],
       { stdio: "inherit" },
     );
   } catch (err) {
@@ -113,16 +103,17 @@ function flatten(dir, target, exe) {
 }
 
 async function setupBinary() {
-  const exe = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli";
+  const exe =
+    process.platform === "win32" ? "whisper-server.exe" : "whisper-server";
   if (existsSync(path.join(binDir, exe))) {
-    console.log(`whisper-cli already present in ${binDir}`);
+    console.log(`whisper-server already present in ${binDir}`);
     return;
   }
   const asset = binaryAsset();
   if (!asset) {
     console.warn(
       `No prebuilt whisper.cpp binary for ${process.platform}/${process.arch}.\n` +
-        `Build it and copy whisper-cli into ${binDir}.`,
+        `Build it and copy ${exe} into ${binDir}.`,
     );
     return;
   }

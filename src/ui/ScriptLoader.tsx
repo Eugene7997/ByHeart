@@ -6,11 +6,12 @@ import type {
   Script,
 } from '../shared/scriptApi'
 import './ScriptLoader.css'
+import Teleprompter from './Teleprompter'
 
 type LoadState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'loaded'; script: Script }
+  | { status: 'loaded'; script: Script; remountKey: number }
   | { status: 'error'; message: string }
 
 function ScriptLoader() {
@@ -28,7 +29,7 @@ function ScriptLoader() {
     const result = await request()
     switch (result.status) {
       case 'ok':
-        setState({ status: 'loaded', script: result.script })
+        setState({ status: 'loaded', script: result.script, remountKey: Date.now() })
         break
       case 'canceled':
         setState(previous)
@@ -109,7 +110,9 @@ function ScriptLoader() {
         </p>
       )}
 
-      {state.status === 'loaded' && <ScriptPreview script={state.script} />}
+      {state.status === 'loaded' && (
+        <ScriptPreview key={state.remountKey} script={state.script} />
+      )}
 
       {isDragActive && (
         <div
@@ -135,11 +138,7 @@ function ScriptPreview({ script }: { script: Script }) {
         .{script.format} · {plural(script.paragraphs.length, 'paragraph')} ·{' '}
         {plural(script.wordCount, 'word')}
       </p>
-      <div className="paragraphs">
-        {script.paragraphs.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-      </div>
+      <Teleprompter script={script} />
     </div>
   )
 }
