@@ -1,33 +1,7 @@
-// 16 kHz
-const WHISPER_SAMPLE_RATE = 16000;
+// whisper.cpp wants 16 kHz mono 16-bit PCM.
+export const WHISPER_SAMPLE_RATE = 16000;
 
-// Decodes recorded audio into a 16 kHz mono 16-bit PCM WAV for whisper.cpp
-export async function toWhisperWav(blob: Blob): Promise<ArrayBuffer> {
-  const ctx = new AudioContext({ sampleRate: WHISPER_SAMPLE_RATE });
-  try {
-    // decodeAudioData resamples to the context's sample rate.
-    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-    return encodeWav(downmixToMono(audio), WHISPER_SAMPLE_RATE);
-  } finally {
-    await ctx.close();
-  }
-}
-
-function downmixToMono(audio: AudioBuffer): Float32Array {
-  if (audio.numberOfChannels === 1) {
-    return audio.getChannelData(0);
-  }
-  const out = new Float32Array(audio.length);
-  for (let channel = 0; channel < audio.numberOfChannels; channel++) {
-    const data = audio.getChannelData(channel);
-    for (let i = 0; i < out.length; i++) {
-      out[i] += data[i] / audio.numberOfChannels;
-    }
-  }
-  return out;
-}
-
-function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffer {
+export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffer {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
   const str = (offset: number, s: string) => {
