@@ -1,6 +1,6 @@
-import { app, BrowserWindow, globalShortcut, ipcMain } from "electron";
-import type { IpcChannel } from "../shared/ipcChannel.js";
+import { app, BrowserWindow, globalShortcut } from "electron";
 import { registerHiddenModeIpc } from "./hiddenMode.js";
+import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
 import { registerScriptIpc } from "./scriptIpc.js";
 import {
   loadUi,
@@ -36,11 +36,12 @@ function quitEvenIfOverlayIsOpen() {
 registerScriptIpc();
 registerHiddenModeIpc(() => mainWindow);
 
-ipcMain.handle(
-  "whisper.transcribe" satisfies IpcChannel,
-  (_event, wav: ArrayBuffer, prompt: unknown) =>
-    transcribe(wav, typeof prompt === "string" ? prompt : undefined),
-);
+handleFromOurOwnUiOnly("whisper.transcribe", (_event, wav, prompt) => {
+  if (!(wav instanceof ArrayBuffer)) {
+    throw new Error("That audio could not be transcribed.");
+  }
+  return transcribe(wav, typeof prompt === "string" ? prompt : undefined);
+});
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();

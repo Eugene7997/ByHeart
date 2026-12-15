@@ -1,5 +1,5 @@
 // window.hiddenMode, shared by the main process, the preload and the UI
-import type { Script } from "./scriptApi";
+import type { Script } from "./scriptApi.js";
 
 // 1 moves to the next line, -1 to the previous line
 export type LineDirection = 1 | -1;
