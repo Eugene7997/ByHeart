@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Script } from "../shared/scriptApi";
 import { MicStream, rootMeanSquare } from "./micStream";
 import {
   applyTranscript,
-  initialMatchState,
-  scriptWords,
-  type MatchState,
+  initialWordTracking,
+  wordsFromScript,
+  type WordTracking,
   type ScriptWord,
 } from "./scriptMatcher";
 import { encodeWav, WHISPER_SAMPLE_RATE } from "./whisperWav";
@@ -21,11 +21,12 @@ const SILENCE_RECHECK_MS = 100;
 // echoes them back on noise or unclear audio, marking unspoken words as read.
 const PROMPT_WORDS_ALREADY_READ = 30;
 
-type Status = "idle" | "starting" | "listening";
+type Status = "idle" | "openingMic" | "listening";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errorMessage = (e: unknown) =>
+  e instanceof Error ? e.message : String(e);
 
 function isSilent(mic: MicStream): boolean {
   return rootMeanSquare(mic.recent(SILENCE_CHECK_SECONDS)) < SILENCE_RMS;
@@ -33,22 +34,27 @@ function isSilent(mic: MicStream): boolean {
 
 function wordsAlreadyRead(words: ScriptWord[], nextWordIndex: number): string {
   return words
-    .slice(Math.max(0, nextWordIndex - PROMPT_WORDS_ALREADY_READ), nextWordIndex)
+    .slice(
+      Math.max(0, nextWordIndex - PROMPT_WORDS_ALREADY_READ),
+      nextWordIndex,
+    )
     .map((w) => w.displayText)
     .join(" ");
 }
 
 function wordIndicesByParagraph(words: ScriptWord[]): number[][] {
-  const paragraphs: number[][] = [];
-  words.forEach((w, i) => (paragraphs[w.paragraph] ??= []).push(i));
-  return paragraphs;
+  const indicesOfEveryWordPerParagraph: number[][] = [];
+  words.forEach((w, i) =>
+    (indicesOfEveryWordPerParagraph[w.paragraphIndex] ??= []).push(i),
+  );
+  return indicesOfEveryWordPerParagraph;
 }
 
 function Teleprompter({ script }: { script: Script }) {
-  const words = useMemo(() => scriptWords(script), [script]);
-  const paragraphs = useMemo(() => wordIndicesByParagraph(words), [words]);
-  const [match, setMatch] = useState<MatchState>(() =>
-    initialMatchState(words),
+  const words = wordsFromScript(script);
+  const wordIndicesPerParagraph = wordIndicesByParagraph(words);
+  const [match, setMatch] = useState<WordTracking>(() =>
+    initialWordTracking(words),
   );
   const [status, setStatus] = useState<Status>("idle");
   const [lastHeard, setLastHeard] = useState("");
@@ -65,10 +71,10 @@ function Teleprompter({ script }: { script: Script }) {
     });
   }, [match.nextWordIndex]);
 
-  const stopMicOnUnmount = () => () => void stopMic();
-  useEffect(stopMicOnUnmount, []);
+  const releaseMicOnUnmount = () => () => void releaseMic();
+  useEffect(releaseMicOnUnmount, []);
 
-  async function stopMic() {
+  async function releaseMic() {
     const mic = micRef.current;
     micRef.current = null;
     await mic?.stop();
@@ -96,16 +102,16 @@ function Teleprompter({ script }: { script: Script }) {
         setMatch((m) => applyTranscript(words, m, text));
       } catch (e) {
         setError(errorMessage(e));
-        await stopMic();
+        await releaseMic();
         setStatus("idle");
         return;
       }
     }
   }
 
-  async function start() {
+  async function turnOnVoiceTracking() {
     setError("");
-    setStatus("starting");
+    setStatus("openingMic");
     try {
       const mic = await MicStream.start(TRANSCRIBED_SECONDS_PER_PASS);
       micRef.current = mic;
@@ -117,13 +123,13 @@ function Teleprompter({ script }: { script: Script }) {
     }
   }
 
-  async function stop() {
-    await stopMic();
+  async function turnOffVoiceTracking() {
+    await releaseMic();
     setStatus("idle");
   }
 
   function reset() {
-    setMatch(initialMatchState(words));
+    setMatch(initialWordTracking(words));
     setLastHeard("");
   }
 
@@ -136,8 +142,10 @@ function Teleprompter({ script }: { script: Script }) {
         <button
           type="button"
           className="primary"
-          onClick={status === "listening" ? stop : start}
-          disabled={status === "starting"}
+          onClick={
+            status === "listening" ? turnOffVoiceTracking : turnOnVoiceTracking
+          }
+          disabled={status === "openingMic"}
         >
           {status === "listening" ? "Stop" : "Start reading"}
         </button>
@@ -155,9 +163,9 @@ function Teleprompter({ script }: { script: Script }) {
       </div>
 
       <div className="script">
-        {paragraphs.map((indices, p) => (
-          <p key={p}>
-            {indices.map((i) => {
+        {wordIndicesPerParagraph.map((wordIndices, paragraphIndex) => (
+          <p key={paragraphIndex}>
+            {wordIndices.map((i) => {
               const isNextWord = i === match.nextWordIndex;
               return (
                 <span
