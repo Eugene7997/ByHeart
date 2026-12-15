@@ -1,7 +1,10 @@
 import { app, BrowserWindow, ipcMain } from "electron";
-import path from "path";
 import { registerScriptIpc } from "./scriptIpc.js";
-import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
+import {
+  loadUi,
+  preventDroppedFilesFromReplacingUi,
+  preloadFor,
+} from "./utils.js";
 import {
   preloadWhisperModel,
   stopWhisperServer,
@@ -10,22 +13,8 @@ import {
 
 function createMainWindow() {
   return new BrowserWindow({
-    webPreferences: {
-      preload: path.join(import.meta.dirname, "preload.cjs"),
-    },
+    webPreferences: preloadFor("main"),
   });
-}
-
-function preventDroppedFilesFromReplacingUi(window: BrowserWindow) {
-  window.webContents.on("will-navigate", (event) => event.preventDefault());
-}
-
-function loadUi(window: BrowserWindow) {
-  if (isDev()) {
-    window.loadURL(DEV_SERVER_URL);
-  } else {
-    window.loadFile(path.join(app.getAppPath(), PACKAGED_UI_ENTRY));
-  }
 }
 
 registerScriptIpc();
