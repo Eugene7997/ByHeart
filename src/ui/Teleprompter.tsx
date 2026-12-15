@@ -4,6 +4,7 @@ import { MicStream, rootMeanSquare } from "./micStream";
 import {
   applyTranscript,
   initialWordTracking,
+  jumpReaderTo,
   wordsFromScript,
   type WordTracking,
   type ScriptWord,
@@ -71,6 +72,22 @@ function Teleprompter({ script }: { script: Script }) {
     });
   }, [match.nextWordIndex]);
 
+  const listening = status === "listening";
+  useEffect(() => {
+    window.hiddenMode.reportProgressToOverlay({
+      nextWordIndex: match.nextWordIndex,
+      listening,
+    });
+  }, [match.nextWordIndex, listening]);
+
+  useEffect(
+    () =>
+      window.hiddenMode.onJumpFromOverlay((wordIndex) =>
+        setMatch((m) => jumpReaderTo(words, m, wordIndex)),
+      ),
+    [words],
+  );
+
   const releaseMicOnUnmount = () => () => void releaseMic();
   useEffect(releaseMicOnUnmount, []);
 
@@ -128,6 +145,20 @@ function Teleprompter({ script }: { script: Script }) {
     setStatus("idle");
   }
 
+  async function enterHiddenModeWithVoiceTracking() {
+    setError("");
+    const result = await window.hiddenMode.enter(script.paragraphs, {
+      nextWordIndex: match.nextWordIndex,
+      listening,
+    });
+    if (result.status === "error") {
+      setError(result.message);
+      return;
+    }
+    const voiceTrackingOff = status === "idle";
+    if (voiceTrackingOff) await turnOnVoiceTracking();
+  }
+
   function reset() {
     setMatch(initialWordTracking(words));
     setLastHeard("");
@@ -156,6 +187,15 @@ function Teleprompter({ script }: { script: Script }) {
           disabled={match.nextWordIndex === 0}
         >
           Reset
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={enterHiddenModeWithVoiceTracking}
+          disabled={status === "openingMic"}
+          title="Show the script in a strip at the top of the screen that screen share can't see"
+        >
+          Hidden mode
         </button>
         <span className="progress">
           {doneCount} read · {skippedCount} skipped · {words.length} total

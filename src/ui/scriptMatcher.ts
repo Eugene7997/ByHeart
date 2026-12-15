@@ -204,3 +204,18 @@ export function applyTranscript(
   const alignment = bestAlignment(words, heard, state.nextWordIndex);
   return alignment ? markReadAndSkipped(state, alignment) : state;
 }
+
+export function jumpReaderTo(
+  words: ScriptWord[],
+  state: WordTracking,
+  wordIndex: number,
+): WordTracking {
+  const target = Math.max(0, Math.min(words.length, wordIndex));
+  const statuses = state.statuses.map((status, i): WordStatus => {
+    const notReachedYet = i >= target;
+    if (notReachedYet) return "pending";
+    const passedOverUnread = status === "pending";
+    return passedOverUnread ? "skipped" : status;
+  });
+  return { statuses, nextWordIndex: target };
+}
