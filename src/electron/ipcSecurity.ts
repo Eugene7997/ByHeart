@@ -1,6 +1,7 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from "electron";
 import path from "path";
 import { pathToFileURL } from "url";
+import type { IpcChannel } from "../shared/ipcChannel.js";
 import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
 
 function originOf(url: string): string | undefined {
@@ -23,7 +24,7 @@ export function isOurOwnUiUrl(url: string): boolean {
 }
 
 export function handleFromOurOwnUiOnly<T>(
-  channel: string,
+  channel: IpcChannel,
   handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => T | Promise<T>,
 ): void {
   ipcMain.handle(channel, (event, ...args: unknown[]) => {

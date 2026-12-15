@@ -34,12 +34,12 @@ async function promptUserForScriptFilePath(
 
 export function registerScriptIpc(): void {
   handleFromOurOwnUiOnly(
-    "script:accepted-file-types", 
+    "scripts.acceptedFileTypes", 
     () => acceptedFileTypes(),
   );
 
   handleFromOurOwnUiOnly(
-    "script:open",
+    "scripts.open",
     async (event): Promise<IngestResult> => {
       const pickedPath = await promptUserForScriptFilePath(event);
       return pickedPath ? ingestFile(pickedPath) : { status: "canceled" };
@@ -47,7 +47,7 @@ export function registerScriptIpc(): void {
   );
 
   handleFromOurOwnUiOnly(
-    "script:ingest-path",
+    "scripts.ingestDroppedFile",
     async (_event, droppedPath): Promise<IngestResult> => {
       if (!isNonEmptyString(droppedPath)) {
         return NOT_A_FILE;

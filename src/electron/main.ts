@@ -1,4 +1,5 @@
 import { app, BrowserWindow, globalShortcut, ipcMain } from "electron";
+import type { IpcChannel } from "../shared/ipcChannel.js";
 import { registerHiddenModeIpc } from "./hiddenMode.js";
 import { registerScriptIpc } from "./scriptIpc.js";
 import {
@@ -36,7 +37,7 @@ registerScriptIpc();
 registerHiddenModeIpc(() => mainWindow);
 
 ipcMain.handle(
-  "whisper:transcribe",
+  "whisper.transcribe" satisfies IpcChannel,
   (_event, wav: ArrayBuffer, prompt: unknown) =>
     transcribe(wav, typeof prompt === "string" ? prompt : undefined),
 );

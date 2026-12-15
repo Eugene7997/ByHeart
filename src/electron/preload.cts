@@ -1,23 +1,28 @@
 // Must be CommonJS
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { HiddenModeApi } from "../shared/hiddenModeApi";
+import type { IpcChannel } from "../shared/ipcChannel";
 import type { ScriptApi } from "../shared/scriptApi";
 import type { UiView, UiViewArgument } from "../shared/uiView";
 import type { WhisperApi } from "../shared/whisperApi";
 
+function invoke(channel: IpcChannel, ...args: unknown[]) {
+  return ipcRenderer.invoke(channel, ...args);
+}
+
 const scripts: ScriptApi = {
-  open: () => ipcRenderer.invoke("script:open"),
+  open: () => invoke("scripts.open"),
   ingestDroppedFile: (file) =>
-    ipcRenderer.invoke("script:ingest-path", webUtils.getPathForFile(file)),
-  acceptedFileTypes: () => ipcRenderer.invoke("script:accepted-file-types"),
+    invoke("scripts.ingestDroppedFile", webUtils.getPathForFile(file)),
+  acceptedFileTypes: () => invoke("scripts.acceptedFileTypes"),
 };
 
 const whisper: WhisperApi = {
   transcribe: (wav, prompt) =>
-    ipcRenderer.invoke("whisper:transcribe", wav, prompt),
+    invoke("whisper.transcribe", wav, prompt),
 };
 
-function subscribe<T>(channel: string, listener: (value: T) => void) {
+function subscribe<T>(channel: IpcChannel, listener: (value: T) => void) {
   const handler = (_event: Electron.IpcRendererEvent, value: T) =>
     listener(value);
   ipcRenderer.on(channel, handler);
@@ -28,20 +33,20 @@ function subscribe<T>(channel: string, listener: (value: T) => void) {
 
 const hiddenMode: HiddenModeApi = {
   enter: (paragraphs, progress) =>
-    ipcRenderer.invoke("hidden-mode:enter", paragraphs, progress),
-  exit: () => ipcRenderer.invoke("hidden-mode:exit"),
+    invoke("hiddenMode.enter", paragraphs, progress),
+  exit: () => invoke("hiddenMode.exit"),
   reportProgressToOverlay: (progress) =>
-    void ipcRenderer.invoke("hidden-mode:report-progress", progress),
+    void invoke("hiddenMode.reportProgressToOverlay", progress),
   onJumpFromOverlay: (listener) =>
-    subscribe("hidden-mode:jump-from-overlay", listener),
-  currentSession: () => ipcRenderer.invoke("hidden-mode:session"),
-  shortcuts: () => ipcRenderer.invoke("hidden-mode:shortcuts"),
+    subscribe("hiddenMode.onJumpFromOverlay", listener),
+  currentSession: () => invoke("hiddenMode.currentSession"),
+  shortcuts: () => invoke("hiddenMode.shortcuts"),
   jumpVoiceTrackingTo: (wordIndex) =>
-    void ipcRenderer.invoke("hidden-mode:jump-voice-tracking", wordIndex),
+    void invoke("hiddenMode.jumpVoiceTrackingTo", wordIndex),
   onLineDirectionShortcut: (listener) =>
-    subscribe("hidden-mode:line-direction", listener),
+    subscribe("hiddenMode.onLineDirectionShortcut", listener),
   onProgressFromMainWindow: (listener) =>
-    subscribe("hidden-mode:progress-from-main-window", listener),
+    subscribe("hiddenMode.onProgressFromMainWindow", listener),
 };
 
 const UI_VIEW_ARGUMENT_PREFIX = "--ui-view=";

@@ -6,6 +6,7 @@ import type {
   LineDirection,
   ReadingProgress,
 } from "../shared/hiddenModeApi.js";
+import type { IpcChannel } from "../shared/ipcChannel.js";
 import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
 import {
   loadUi,
@@ -93,8 +94,16 @@ function createOverlay(mainWindow: BrowserWindow): BrowserWindow {
   return window;
 }
 
+function sendToWindow(
+  window: BrowserWindow | null,
+  channel: IpcChannel,
+  value: unknown,
+) {
+  window?.webContents.send(channel, value);
+}
+
 function sendLineDirectionToOverlay(direction: LineDirection) {
-  overlay?.webContents.send("hidden-mode:line-direction", direction);
+  sendToWindow(overlay, "hiddenMode.onLineDirectionShortcut", direction);
 }
 
 const SHORTCUTS: HiddenModeShortcuts = {
@@ -189,28 +198,26 @@ export function registerHiddenModeIpc(
   function forwardProgressToOverlay(progress: unknown) {
     if (!session || !isProgress(progress)) return;
     session.progress = progress;
-    overlay?.webContents.send(
-      "hidden-mode:progress-from-main-window",
-      progress,
-    );
+    sendToWindow(overlay, "hiddenMode.onProgressFromMainWindow", progress);
   }
 
   function forwardJumpToMainWindow(wordIndex: unknown) {
     if (!session || !isWordIndex(wordIndex)) return;
-    getMainWindow()?.webContents.send("hidden-mode:jump-from-overlay", wordIndex);
+    sendToWindow(getMainWindow(), "hiddenMode.onJumpFromOverlay", wordIndex);
   }
 
-  handleFromOurOwnUiOnly("hidden-mode:enter", (_event, paragraphs, progress) =>
+  handleFromOurOwnUiOnly("hiddenMode.enter", (_event, paragraphs, progress) =>
     enterHiddenMode(paragraphs, progress),
   );
-  handleFromOurOwnUiOnly("hidden-mode:exit", () => exitHiddenMode());
-  handleFromOurOwnUiOnly("hidden-mode:session", () => session);
-  handleFromOurOwnUiOnly("hidden-mode:report-progress", (_event, progress) =>
-    forwardProgressToOverlay(progress),
+  handleFromOurOwnUiOnly("hiddenMode.exit", () => exitHiddenMode());
+  handleFromOurOwnUiOnly("hiddenMode.currentSession", () => session);
+  handleFromOurOwnUiOnly(
+    "hiddenMode.reportProgressToOverlay",
+    (_event, progress) => forwardProgressToOverlay(progress),
   );
   handleFromOurOwnUiOnly(
-    "hidden-mode:jump-voice-tracking",
+    "hiddenMode.jumpVoiceTrackingTo",
     (_event, wordIndex) => forwardJumpToMainWindow(wordIndex),
   );
-  handleFromOurOwnUiOnly("hidden-mode:shortcuts", () => SHORTCUTS);
+  handleFromOurOwnUiOnly("hiddenMode.shortcuts", () => SHORTCUTS);
 }
