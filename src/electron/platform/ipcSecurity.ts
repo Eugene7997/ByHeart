@@ -1,8 +1,8 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from "electron";
 import path from "path";
 import { pathToFileURL } from "url";
-import type { IpcChannel } from "../shared/ipcChannel.js";
-import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
+import type { IpcChannel } from "../../shared/ipcChannel.js";
+import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./uiWindow.js";
 
 function originOf(url: string): string | undefined {
   try {

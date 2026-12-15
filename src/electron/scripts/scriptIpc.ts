@@ -1,11 +1,11 @@
 import { BrowserWindow, dialog, type IpcMainInvokeEvent } from "electron";
-import type { IngestResult } from "../shared/scriptApi.js";
+import type { IngestResult } from "../../shared/scriptApi.js";
 import {
   acceptedFileTypes,
   dialogFilters,
   ingestFile,
 } from "./ingestion/index.js";
-import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
+import { handleFromOurOwnUiOnly } from "../platform/ipcSecurity.js";
 
 const NOT_A_FILE: IngestResult = {
   status: "error",

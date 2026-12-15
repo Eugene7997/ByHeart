@@ -1,4 +1,4 @@
-import { splitTextIntoWords } from "./scriptMatcher";
+import { splitTextIntoWords } from "../text/splitTextIntoWords";
 
 export type WrappedLine = {
   words: string[];

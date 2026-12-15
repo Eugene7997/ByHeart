@@ -1,5 +1,5 @@
 import "./App.css";
-import ScriptLoader from "./ScriptLoader";
+import ScriptLoader from "./scripts/ScriptLoader";
 
 function App() {
   return (

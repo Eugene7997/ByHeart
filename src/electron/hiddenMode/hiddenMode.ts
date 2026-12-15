@@ -5,14 +5,14 @@ import type {
   HiddenModeShortcuts,
   LineDirection,
   ReadingProgress,
-} from "../shared/hiddenModeApi.js";
-import type { IpcChannel } from "../shared/ipcChannel.js";
-import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
+} from "../../shared/hiddenModeApi.js";
+import type { IpcChannel } from "../../shared/ipcChannel.js";
+import { handleFromOurOwnUiOnly } from "../platform/ipcSecurity.js";
 import {
   loadUi,
   preventDroppedFilesFromReplacingUi,
   preloadFor,
-} from "./utils.js";
+} from "../platform/uiWindow.js";
 
 let overlay: BrowserWindow | null = null;
 let session: HiddenModeSession | null = null;

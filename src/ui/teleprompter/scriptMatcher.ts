@@ -1,4 +1,5 @@
-import type { Script } from "../shared/scriptApi";
+import type { Script } from "../../shared/scriptApi";
+import { splitTextIntoWords } from "../text/splitTextIntoWords";
 
 export type WordStatus = "pending" | "done" | "skipped";
 
@@ -20,10 +21,6 @@ type HeardWordAlignment = number[];
 export function normalizeWord(word: string): string {
   const nonLetterOrDigit = /[^\p{L}\p{N}]/gu;
   return word.toLowerCase().replace(nonLetterOrDigit, "");
-}
-
-export function splitTextIntoWords(text: string): string[] {
-  return text.split(/\s+/).filter((w) => w !== "");
 }
 
 export function wordsFromScript(script: Script): ScriptWord[] {

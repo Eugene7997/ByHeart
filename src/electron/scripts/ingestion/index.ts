@@ -4,7 +4,7 @@ import type {
   AcceptedFileTypes,
   IngestResult,
   Script,
-} from "../../shared/scriptApi.js";
+} from "../../../shared/scriptApi.js";
 import { createScript } from "./scriptBuilder.js";
 import { txtParser } from "./parsers/txt.js";
 import { IngestError, type ScriptParser } from "./types.js";

@@ -4,7 +4,7 @@ import type {
   HiddenModeShortcuts,
   LineDirection,
   ReadingProgress,
-} from "../shared/hiddenModeApi";
+} from "../../shared/hiddenModeApi";
 import {
   canvasTextMeasurer,
   lineIndexContainingWord,

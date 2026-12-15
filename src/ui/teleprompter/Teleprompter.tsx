@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { Script } from "../shared/scriptApi";
-import { MicStream, rootMeanSquare } from "./micStream";
+import type { Script } from "../../shared/scriptApi";
+import { MicStream, rootMeanSquare } from "../voice/micStream";
 import {
   applyTranscript,
   initialWordTracking,
@@ -9,11 +9,11 @@ import {
   type WordTracking,
   type ScriptWord,
 } from "./scriptMatcher";
-import { encodeWav, WHISPER_SAMPLE_RATE } from "./whisperWav";
+import { encodeWav, WHISPER_SAMPLE_RATE } from "../voice/whisperWav";
 import "./Teleprompter.css";
 
 // Must stay under the 5 s that AUDIO_CONTEXT_FOR_5_SECONDS in
-// src/electron/whisper.ts lets whisper hear.
+// src/electron/voice/whisper.ts lets whisper hear.
 const TRANSCRIBED_SECONDS_PER_PASS = 3;
 const SILENCE_CHECK_SECONDS = 0.5;
 const SILENCE_RMS = 0.01;

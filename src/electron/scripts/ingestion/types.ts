@@ -1,4 +1,4 @@
-import type { IngestErrorCode, ScriptFormat } from "../../shared/scriptApi.js";
+import type { IngestErrorCode, ScriptFormat } from "../../../shared/scriptApi.js";
 
 /**
  * A parser turns the raw bytes of one file format into plain text.

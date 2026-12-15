@@ -1,17 +1,13 @@
 import { app, BrowserWindow, globalShortcut } from "electron";
-import { registerHiddenModeIpc } from "./hiddenMode.js";
-import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
-import { registerScriptIpc } from "./scriptIpc.js";
+import { registerHiddenModeIpc } from "./hiddenMode/hiddenMode.js";
 import {
   loadUi,
   preventDroppedFilesFromReplacingUi,
   preloadFor,
-} from "./utils.js";
-import {
-  preloadWhisperModel,
-  stopWhisperServer,
-  transcribe,
-} from "./whisper.js";
+} from "./platform/uiWindow.js";
+import { registerScriptIpc } from "./scripts/scriptIpc.js";
+import { preloadWhisperModel, stopWhisperServer } from "./voice/whisper.js";
+import { registerWhisperIpc } from "./voice/whisperIpc.js";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -35,13 +31,7 @@ function quitEvenIfOverlayIsOpen() {
 
 registerScriptIpc();
 registerHiddenModeIpc(() => mainWindow);
-
-handleFromOurOwnUiOnly("whisper.transcribe", (_event, wav, prompt) => {
-  if (!(wav instanceof ArrayBuffer)) {
-    throw new Error("That audio could not be transcribed.");
-  }
-  return transcribe(wav, typeof prompt === "string" ? prompt : undefined);
-});
+registerWhisperIpc();
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();

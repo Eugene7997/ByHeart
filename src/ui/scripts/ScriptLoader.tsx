@@ -4,9 +4,9 @@ import type {
   AcceptedFileTypes,
   IngestResult,
   Script,
-} from '../shared/scriptApi'
+} from '../../shared/scriptApi'
 import './ScriptLoader.css'
-import Teleprompter from './Teleprompter'
+import Teleprompter from '../teleprompter/Teleprompter'
 
 type LoadState =
   | { status: 'idle' }

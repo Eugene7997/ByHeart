@@ -1,4 +1,4 @@
-import type { Script, ScriptFormat } from "../../shared/scriptApi.js";
+import type { Script, ScriptFormat } from "../../../shared/scriptApi.js";
 import { normalizeText } from "./normalize.js";
 import { IngestError } from "./types.js";
 

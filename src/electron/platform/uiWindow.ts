@@ -1,6 +1,6 @@
 import { app, type BrowserWindow } from "electron";
 import path from "path";
-import type { UiView, UiViewArgument } from "../shared/uiView.js";
+import type { UiView, UiViewArgument } from "../../shared/uiView.js";
 
 export const DEV_SERVER_URL = "http://localhost:5173";
 
@@ -13,7 +13,7 @@ export function isDev(): boolean {
 export function preloadFor(view: UiView) {
   const viewArgument: UiViewArgument = `--ui-view=${view}`;
   return {
-    preload: path.join(import.meta.dirname, "preload.cjs"),
+    preload: path.join(import.meta.dirname, "..", "preload.cjs"),
     additionalArguments: [viewArgument],
   };
 }
