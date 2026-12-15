@@ -15,10 +15,10 @@ sequenceDiagram
     Main->>Whisper: kill
 ```
 
-1. [main.ts:54](../../src/electron/main.ts#L54) Main window gone.
-2. [main.ts:33](../../src/electron/main.ts#L33) Quit whole app. Overlay still open? It close too.
-3. [main.ts:47](../../src/electron/main.ts#L47) Give shortcuts back to other apps.
-4. [whisper.ts:187](../../src/electron/whisper.ts#L187) Stop whisper, or it keep running with no app.
+1. [main.ts:44](../../src/electron/main.ts#L44) Main window gone.
+2. [main.ts:29](../../src/electron/main.ts#L29) Quit whole app. Overlay still open? It close too.
+3. [main.ts:37](../../src/electron/main.ts#L37) Give shortcuts back to other apps.
+4. [whisper.ts:187](../../src/electron/voice/whisper.ts#L187) Stop whisper, or it keep running with no app.
 
 ## Notes
 

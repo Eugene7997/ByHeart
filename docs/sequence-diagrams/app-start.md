@@ -23,14 +23,14 @@ sequenceDiagram
     end
 ```
 
-1. [main.ts:51](../../src/electron/main.ts#L51) Electron ready. App begin here.
-2. [main.ts:52](../../src/electron/main.ts#L52) Launch whisper early, so first transcribe not slow. No wait for it.
-3. [whisper.ts:170](../../src/electron/whisper.ts#L170) Keep asking until server answer. Give up after 30 s. Fail? Only log it, next transcribe try again.
-4. [main.ts:53](../../src/electron/main.ts#L53) Make main window.
-5. [main.ts:56](../../src/electron/main.ts#L56) Load UI. Dev = Vite server, packaged = built file.
+1. [main.ts:41](../../src/electron/main.ts#L41) Electron ready. App begin here.
+2. [main.ts:42](../../src/electron/main.ts#L42) Launch whisper early, so first transcribe not slow. No wait for it.
+3. [whisper.ts:170](../../src/electron/voice/whisper.ts#L170) Keep asking until server answer. Give up after 30 s. Fail? Only log it, next transcribe try again.
+4. [main.ts:43](../../src/electron/main.ts#L43) Make main window.
+5. [main.ts:46](../../src/electron/main.ts#L46) Load UI. Dev = Vite server, packaged = built file.
 6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
-7. [ScriptLoader.tsx:23](../../src/ui/ScriptLoader.tsx#L23) Ask which files allowed.
-8. [scriptIpc.ts:38](../../src/electron/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
+7. [ScriptLoader.tsx:23](../../src/ui/scripts/ScriptLoader.tsx#L23) Ask which files allowed.
+8. [scriptIpc.ts:38](../../src/electron/scripts/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
 
 ## Notes
 
