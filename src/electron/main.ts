@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, globalShortcut, ipcMain } from "electron";
+import { registerHiddenModeIpc } from "./hiddenMode.js";
 import { registerScriptIpc } from "./scriptIpc.js";
 import {
   loadUi,
@@ -11,13 +12,28 @@ import {
   transcribe,
 } from "./whisper.js";
 
+let mainWindow: BrowserWindow | null = null;
+
+const KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN = {
+  backgroundThrottling: false,
+};
+
 function createMainWindow() {
   return new BrowserWindow({
-    webPreferences: preloadFor("main"),
+    webPreferences: {
+      ...preloadFor("main"),
+      ...KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN,
+    },
   });
 }
 
+function quitEvenIfOverlayIsOpen() {
+  mainWindow = null;
+  app.quit();
+}
+
 registerScriptIpc();
+registerHiddenModeIpc(() => mainWindow);
 
 ipcMain.handle(
   "whisper:transcribe",
@@ -25,11 +41,15 @@ ipcMain.handle(
     transcribe(wav, typeof prompt === "string" ? prompt : undefined),
 );
 
-app.on("will-quit", stopWhisperServer);
+app.on("will-quit", () => {
+  globalShortcut.unregisterAll();
+  stopWhisperServer();
+});
 
 app.on("ready", () => {
   preloadWhisperModel();
-  const mainWindow = createMainWindow();
+  mainWindow = createMainWindow();
+  mainWindow.on("closed", quitEvenIfOverlayIsOpen);
   preventDroppedFilesFromReplacingUi(mainWindow);
   loadUi(mainWindow);
 });
