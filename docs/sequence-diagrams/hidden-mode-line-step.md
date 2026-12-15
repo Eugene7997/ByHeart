@@ -39,4 +39,6 @@ sequenceDiagram
 10. [hiddenMode.ts:201](../../src/electron/hiddenMode.ts#L201) Main send position to overlay.
 11. [Overlay.tsx:47](../../src/ui/Overlay.tsx#L47) Overlay use position from main window. Main window is the boss.
 
-Preload not shown. It only pass messages through.
+## Notes
+
+- Preload not shown. It only pass messages through.
