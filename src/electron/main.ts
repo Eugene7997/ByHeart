@@ -1,46 +1,57 @@
-import { app, BrowserWindow, ipcMain } from "electron";
-import path from "path";
+import { app, BrowserWindow, globalShortcut } from "electron";
+import { registerHiddenModeIpc } from "./hiddenMode.js";
+import { handleFromOurOwnUiOnly } from "./ipcSecurity.js";
 import { registerScriptIpc } from "./scriptIpc.js";
-import { DEV_SERVER_URL, isDev, PACKAGED_UI_ENTRY } from "./utils.js";
+import {
+  loadUi,
+  preventDroppedFilesFromReplacingUi,
+  preloadFor,
+} from "./utils.js";
 import {
   preloadWhisperModel,
   stopWhisperServer,
   transcribe,
 } from "./whisper.js";
 
+let mainWindow: BrowserWindow | null = null;
+
+const KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN = {
+  backgroundThrottling: false,
+};
+
 function createMainWindow() {
   return new BrowserWindow({
     webPreferences: {
-      preload: path.join(import.meta.dirname, "preload.cjs"),
+      ...preloadFor("main"),
+      ...KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN,
     },
   });
 }
 
-function preventDroppedFilesFromReplacingUi(window: BrowserWindow) {
-  window.webContents.on("will-navigate", (event) => event.preventDefault());
-}
-
-function loadUi(window: BrowserWindow) {
-  if (isDev()) {
-    window.loadURL(DEV_SERVER_URL);
-  } else {
-    window.loadFile(path.join(app.getAppPath(), PACKAGED_UI_ENTRY));
-  }
+function quitEvenIfOverlayIsOpen() {
+  mainWindow = null;
+  app.quit();
 }
 
 registerScriptIpc();
+registerHiddenModeIpc(() => mainWindow);
 
-ipcMain.handle(
-  "whisper:transcribe",
-  (_event, wav: ArrayBuffer, prompt: unknown) =>
-    transcribe(wav, typeof prompt === "string" ? prompt : undefined),
-);
+handleFromOurOwnUiOnly("whisper.transcribe", (_event, wav, prompt) => {
+  if (!(wav instanceof ArrayBuffer)) {
+    throw new Error("That audio could not be transcribed.");
+  }
+  return transcribe(wav, typeof prompt === "string" ? prompt : undefined);
+});
 
-app.on("will-quit", stopWhisperServer);
+app.on("will-quit", () => {
+  globalShortcut.unregisterAll();
+  stopWhisperServer();
+});
 
 app.on("ready", () => {
   preloadWhisperModel();
-  const mainWindow = createMainWindow();
+  mainWindow = createMainWindow();
+  mainWindow.on("closed", quitEvenIfOverlayIsOpen);
   preventDroppedFilesFromReplacingUi(mainWindow);
   loadUi(mainWindow);
 });

@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Not aware of React Compiler memoization, so it flags values the compiler already stabilizes.
+      'react-hooks/exhaustive-deps': 'off',
+    },
   },
 ])

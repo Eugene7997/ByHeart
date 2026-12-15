@@ -1,0 +1,38 @@
+# App: start
+
+The user opens ByHeart.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Window as Main window<br/>main.tsx, ScriptLoader.tsx
+    participant Main as Main process<br/>main.ts, whisper.ts
+    participant Whisper as Whisper server<br/>separate program
+
+    User->>Main: open app
+    par load speech model
+        Main-)Whisper: launch
+        Main->>Whisper: poll until it answers
+    and show window
+        Main->>Window: create window
+        Main->>Window: load UI
+        Window->>Window: pick view from window.uiView
+        Window->>Main: scripts.acceptedFileTypes
+        Main-->>Window: file types
+    end
+```
+
+1. [main.ts:51](../../src/electron/main.ts#L51) Electron ready. App begin here.
+2. [main.ts:52](../../src/electron/main.ts#L52) Launch whisper early, so first transcribe not slow. No wait for it.
+3. [whisper.ts:170](../../src/electron/whisper.ts#L170) Keep asking until server answer. Give up after 30 s. Fail? Only log it, next transcribe try again.
+4. [main.ts:53](../../src/electron/main.ts#L53) Make main window.
+5. [main.ts:56](../../src/electron/main.ts#L56) Load UI. Dev = Vite server, packaged = built file.
+6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
+7. [ScriptLoader.tsx:23](../../src/ui/ScriptLoader.tsx#L23) Ask which files allowed.
+8. [scriptIpc.ts:38](../../src/electron/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
+
+## Notes
+
+- Preload not shown. It only pass messages through.
+- `par` = parallel. Both parts happen at same time, so step 4 not wait for step 3.
