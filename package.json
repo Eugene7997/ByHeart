@@ -25,7 +25,8 @@
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-dropzone": "^20.2.1"
+    "react-dropzone": "^20.2.1",
+    "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
