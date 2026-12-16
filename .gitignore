@@ -34,3 +34,5 @@ personal_notes/
 
 # whisper.cpp binaries and models (npm run setup:whisper)
 resources/whisper/
+# sherpa-onnx model (npm run setup:sherpa)
+resources/sherpa/
