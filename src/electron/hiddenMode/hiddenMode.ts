@@ -80,6 +80,11 @@ const STAY_OUT_OF_THE_SHARED_APPS_WAY: Electron.BrowserWindowConstructorOptions 
     skipTaskbar: true,
   };
 
+function setOverlayToBeClickThrough(window: BrowserWindow, clickThrough: boolean) {
+  const detectMouseMoves = { forward: true };
+  window.setIgnoreMouseEvents(clickThrough, detectMouseMoves);
+}
+
 function createOverlay(mainWindow: BrowserWindow): BrowserWindow {
   const window = new BrowserWindow({
     ...overlayAreaAtTopCenter(mainWindow),
@@ -89,6 +94,7 @@ function createOverlay(mainWindow: BrowserWindow): BrowserWindow {
   });
   hideFromScreenCapture(window);
   keepAboveEverything(window);
+  setOverlayToBeClickThrough(window, true);
   preventDroppedFilesFromReplacingUi(window);
   loadUi(window);
   return window;
@@ -218,6 +224,13 @@ export function registerHiddenModeIpc(
   handleFromOurOwnUiOnly(
     "hiddenMode.jumpVoiceTrackingTo",
     (_event, wordIndex) => forwardJumpToMainWindow(wordIndex),
+  );
+  handleFromOurOwnUiOnly(
+    "hiddenMode.setOverlayToBeClickThrough",
+    (_event, clickThrough) => {
+      if (!overlay || typeof clickThrough !== "boolean") return;
+      setOverlayToBeClickThrough(overlay, clickThrough);
+    },
   );
   handleFromOurOwnUiOnly("hiddenMode.shortcuts", () => SHORTCUTS);
 }

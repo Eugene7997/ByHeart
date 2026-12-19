@@ -48,6 +48,8 @@ const hiddenMode: HiddenModeApi = {
   shortcuts: () => invoke("hiddenMode.shortcuts"),
   jumpVoiceTrackingTo: (wordIndex) =>
     void invoke("hiddenMode.jumpVoiceTrackingTo", wordIndex),
+  setOverlayToBeClickThrough: (clickThrough) =>
+    void invoke("hiddenMode.setOverlayToBeClickThrough", clickThrough),
   onLineDirectionShortcut: (listener) =>
     subscribe("hiddenMode.onLineDirectionShortcut", listener),
   onProgressFromMainWindow: (listener) =>

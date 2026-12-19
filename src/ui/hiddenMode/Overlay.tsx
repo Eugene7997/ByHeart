@@ -128,6 +128,8 @@ function Overlay() {
         <button
           type="button"
           className="overlay-exit"
+          onMouseEnter={() => window.hiddenMode.setOverlayToBeClickThrough(false)}
+          onMouseLeave={() => window.hiddenMode.setOverlayToBeClickThrough(true)}
           onClick={() => void window.hiddenMode.exit()}
           title={`Exit hidden mode${exitHint}`}
           aria-label="Exit hidden mode"
