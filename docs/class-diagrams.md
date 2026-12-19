@@ -384,6 +384,7 @@ classDiagram
         +jumpVoiceTrackingTo(wordIndex) void
         +onJumpFromOverlay(listener) Unsubscribe
         +onLineDirectionShortcut(listener) Unsubscribe
+        +setOverlayToBeClickThrough(clickThrough) void
         +onProgressFromMainWindow(listener) Unsubscribe
     }
     class hiddenMode {
@@ -394,6 +395,7 @@ classDiagram
         -exitHiddenMode() void
         -forwardProgressToOverlay(progress) void
         -forwardJumpToMainWindow(wordIndex) void
+        -setOverlayToBeClickThrough(window, clickThrough) void
     }
     class HiddenModeSession {
         <<type>>
@@ -424,7 +426,7 @@ classDiagram
     }
 
     Teleprompter ..> HiddenModeApi : enter, report progress, get jumps
-    Overlay ..> HiddenModeApi : get progress, jump, exit
+    Overlay ..> HiddenModeApi : get progress, jump, set click-through, exit
     HiddenModeApi ..> hiddenMode : through preload
     hiddenMode --> HiddenModeSession : while hidden
     HiddenModeSession *-- ReadingProgress
