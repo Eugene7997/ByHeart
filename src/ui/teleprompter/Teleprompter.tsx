@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Script } from "../../shared/scriptApi";
 import { MicStream, rootMeanSquare } from "../voice/micStream";
 import {
-  applyTranscript,
+  alignRecentWordsAndMarkRead,
   initialWordTracking,
   jumpReaderTo,
   wordsFromScript,
@@ -58,7 +58,7 @@ function Teleprompter({ script }: { script: Script }) {
     initialWordTracking(words),
   );
   const [status, setStatus] = useState<Status>("idle");
-  const [lastHeard, setLastHeard] = useState("");
+  const [recentWords, setRecentWords] = useState("");
   const [error, setError] = useState("");
   const micRef = useRef<MicStream | null>(null);
   const nextWordElementRef = useRef<HTMLSpanElement | null>(null);
@@ -115,8 +115,8 @@ function Teleprompter({ script }: { script: Script }) {
       try {
         const text = await window.whisper.transcribe(wav, expectedWords);
         if (!stillListening()) break;
-        setLastHeard(text);
-        setMatch((m) => applyTranscript(words, m, text));
+        setRecentWords(text);
+        setMatch((m) => alignRecentWordsAndMarkRead(words, m, text));
       } catch (e) {
         setError(errorMessage(e));
         await releaseMic();
@@ -161,7 +161,7 @@ function Teleprompter({ script }: { script: Script }) {
 
   function reset() {
     setMatch(initialWordTracking(words));
-    setLastHeard("");
+    setRecentWords("");
   }
 
   const doneCount = match.statuses.filter((s) => s === "done").length;
@@ -211,7 +211,7 @@ function Teleprompter({ script }: { script: Script }) {
                 <span
                   key={i}
                   ref={isNextWord ? nextWordElementRef : undefined}
-                  className={`word ${match.statuses[i]}${isNextWord ? " current" : ""}`}
+                  className={`word ${match.statuses[i]}${isNextWord ? " next" : ""}`}
                 >
                   {words[i].displayText}{" "}
                 </span>
@@ -223,7 +223,7 @@ function Teleprompter({ script }: { script: Script }) {
 
       {status === "listening" && (
         <p className="heard">
-          Heard: <em>{lastHeard || "…"}</em>
+          Heard: <em>{recentWords || "…"}</em>
         </p>
       )}
       {error && (
