@@ -8,6 +8,8 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "npm-run-all --parallel dev:react dev:electron",
+    "dev:whisper": "cross-env BYHEART_RECOGNIZER=whisper npm run dev",
+    "dev:sherpa": "cross-env BYHEART_RECOGNIZER=sherpa npm run dev",
     "dev:react": "vite",
     "dev:electron": "npm run transpile:electron && cross-env NODE_ENV=development electron .",
     "build": "tsc -b && vite build",
