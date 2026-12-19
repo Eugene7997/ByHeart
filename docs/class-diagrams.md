@@ -1,8 +1,10 @@
-# Class diagrams: who know who
+# Class diagrams
+
+Which parts of the code know each other. Most boxes are not real classes. UML stereotypes such as `<<module>>` say what they are. See [how to read them](#how-to-read-the-class-diagrams).
 
 Start with the file map. Then open the feature you work on.
 
-- [File map](#file-map)
+- [File map (dependency graph)](#file-map-dependency-graph)
 - [Speech recognition, main process](#speech-recognition-main-process)
 - [Voice tracking, main window](#voice-tracking-main-window)
 - [Ingestion](#ingestion)
@@ -10,9 +12,9 @@ Start with the file map. Then open the feature you work on.
 
 For what happen in which order, see [sequence-diagrams](sequence-diagrams).
 
-## File map
+## File map (dependency graph)
 
-Arrow = imports. Dotted = no import, goes through preload or loaded later.
+Shows files, not classes. Arrow = imports. Dotted = no import, goes through preload or loaded later.
 
 ```mermaid
 flowchart TB
@@ -59,7 +61,7 @@ Left out to keep map small:
 
 ## How to read the class diagrams
 
-Most code here is functions, not classes. So a box can be:
+Most code here is functions, not classes. So a box can be one of these. Private members are shown only when they help explain a relationship.
 
 | Label | Meaning |
 |---|---|
@@ -117,7 +119,6 @@ classDiagram
     class WhisperSession {
         <<object>>
         -audio RollingSampleBuffer
-        -wordsAlreadyRead string
         -transcribeUntilSilent() Promise
     }
     class SherpaRecognizer {
@@ -126,12 +127,8 @@ classDiagram
     }
     class SherpaSession {
         <<object>>
-        -stream OnlineStream
-        -lastUtterance string
     }
     class RollingSampleBuffer {
-        -ring Float32Array
-        -totalSamplesAppended number
         +append(chunk) void
         +mostRecentChrono(count) Float32Array
     }
@@ -141,7 +138,6 @@ classDiagram
     }
     class whisperServer {
         <<module>>
-        -serverProcess ChildProcess
         +loadWhisperModel() Promise
         +transcribe(wav16kHzMono, expectedWords) Promise~string~
         +stopWhisperServer() void
@@ -193,7 +189,6 @@ classDiagram
     class Teleprompter {
         <<component>>
         -match WordTracking
-        -status idle, openingMic or listening
         -turnOnVoiceTracking() Promise
         -turnOffVoiceTracking() Promise
         -findRecentWordsAndMoveNextWord(recentWords) void
@@ -222,8 +217,6 @@ classDiagram
         +openSpeechSession(mic, onRecentWords, onError) Promise
     }
     class MicStream {
-        -ctx AudioContext
-        -media MediaStream
         -tap AudioWorkletNode
         +start()$ Promise~MicStream~
         +onAudio(secondsPerBatch, listener) function
@@ -280,9 +273,7 @@ Careful, similar names: `speechSession.ts` (UI) open a session through `window.s
 classDiagram
     class ScriptLoader {
         <<component>>
-        -state LoadState
         -load(request) Promise
-        -onDrop(accepted, rejected) void
     }
     class ScriptApi {
         <<interface>>
@@ -379,7 +370,6 @@ classDiagram
     }
     class Overlay {
         <<component>>
-        -paragraphs string[]
         -progress ReadingProgress
         -shortcuts HiddenModeShortcuts
         -moveReaderByOneLine(direction) void
@@ -398,7 +388,6 @@ classDiagram
     }
     class hiddenMode {
         <<module>>
-        -overlay BrowserWindow
         -session HiddenModeSession
         +registerHiddenModeIpc(getMainWindow) void
         -enterHiddenMode(paragraphs, progress) EnterHiddenModeResult
