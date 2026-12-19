@@ -4,6 +4,8 @@ import type { SpeechRecognizer } from "./speechRecognizer.js";
 const lazilyImportedRecognizers = {
   whisper: async () =>
     (await import("./whisper/whisperRecognizer.js")).createWhisperRecognizer(),
+  sherpa: async () =>
+    (await import("./sherpa/sherpaRecognizer.js")).createSherpaRecognizer(),
 } satisfies Record<string, () => Promise<SpeechRecognizer>>;
 
 type RecognizerName = keyof typeof lazilyImportedRecognizers;
