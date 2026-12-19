@@ -68,6 +68,7 @@ const FLOATING_OVERLAY_APPEARANCE: Electron.BrowserWindowConstructorOptions = {
   transparent: true,
   hasShadow: false,
   resizable: false,
+  movable: false,
   maximizable: false,
   minimizable: false,
   fullscreenable: false,
