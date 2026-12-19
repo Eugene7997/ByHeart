@@ -9,14 +9,26 @@ body:has(.overlay) {
 }
 
 .overlay {
+  --side-curve-width: 200px;
+  --side-curve-middle: calc(var(--side-curve-width) / 2);
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px 10px 24px;
+  padding: 0 calc(var(--side-curve-width) - 25px) 2px;
   box-sizing: border-box;
-  border-radius: 14px;
+  clip-path: shape(
+    from 0 0,
+    hline to 100%,
+    curve to calc(100% - var(--side-curve-width)) 100%
+      with calc(100% - var(--side-curve-middle)) 0 /
+        calc(100% - var(--side-curve-middle)) 100%,
+    hline to var(--side-curve-width),
+    curve to 0 0
+      with var(--side-curve-middle) 100% / var(--side-curve-middle) 0,
+    close
+  );
   background: rgba(12, 12, 16, 0.8);
   color: #fff;
   -webkit-app-region: drag;
@@ -30,29 +42,27 @@ body:has(.overlay) {
 
 .overlay-line {
   white-space: nowrap;
-  overflow: hidden;
+  overflow-x: clip;
   font-family: var(--sans);
   letter-spacing: 0;
 }
 .overlay-line.current {
-  font-size: 30px;
-  line-height: 1.3;
+  font-size: 22px;
+  line-height: 1.1;
   font-weight: 500;
-  min-height: 1.3em;
+  min-height: 1.1em;
 }
 .overlay-line.next {
-  font-size: 20px;
-  line-height: 1.3;
-  min-height: 1.3em;
+  font-size: 15px;
+  line-height: 1.1;
+  min-height: 1.1em;
   color: rgba(255, 255, 255, 0.45);
 }
 
 .overlay-meta {
-  align-self: stretch;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
 }
 
 .overlay-exit {
@@ -74,6 +84,9 @@ body:has(.overlay) {
 }
 
 .overlay-position {
+  flex: none;
+  width: 9ch;
+  text-align: left;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.45);
   font-variant-numeric: tabular-nums;

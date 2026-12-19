@@ -36,10 +36,9 @@ function isProgress(value: unknown): value is ReadingProgress {
   return isWordIndex(v.nextWordIndex) && typeof v.listening === "boolean";
 }
 
-const OVERLAY_WIDTH_SHARE_OF_SCREEN = 0.6;
-const OVERLAY_MAX_WIDTH = 1100;
-const OVERLAY_HEIGHT = 120;
-const OVERLAY_TOP_MARGIN = 8;
+const OVERLAY_WIDTH_SHARE_OF_SCREEN = 0.7;
+const OVERLAY_MAX_WIDTH = 1250;
+const OVERLAY_HEIGHT = 52;
 
 function overlayAreaAtTopCenter(mainWindow: BrowserWindow): Electron.Rectangle {
   const { workArea } = screen.getDisplayMatching(mainWindow.getBounds());
@@ -48,7 +47,7 @@ function overlayAreaAtTopCenter(mainWindow: BrowserWindow): Electron.Rectangle {
   );
   return {
     x: Math.round(workArea.x + (workArea.width - width) / 2),
-    y: workArea.y + OVERLAY_TOP_MARGIN,
+    y: workArea.y,
     width,
     height: OVERLAY_HEIGHT,
   };
