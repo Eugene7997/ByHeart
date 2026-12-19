@@ -8,6 +8,8 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "npm-run-all --parallel dev:react dev:electron",
+    "dev:whisper": "cross-env BYHEART_RECOGNIZER=whisper npm run dev",
+    "dev:sherpa": "cross-env BYHEART_RECOGNIZER=sherpa npm run dev",
     "dev:react": "vite",
     "dev:electron": "npm run transpile:electron && cross-env NODE_ENV=development electron .",
     "build": "tsc -b && vite build",
@@ -16,6 +18,7 @@
     "transpile:electron": "tsc --project src/electron/tsconfig.json",
     "postinstall": "electron-builder install-app-deps",
     "setup:whisper": "node scripts/setup-whisper.mjs",
+    "setup:sherpa": "node scripts/setup-sherpa.mjs",
     "dist:win": "npm run transpile:electron && npm run build && electron-builder --win",
     "dist:mac": "npm run transpile:electron && npm run build && electron-builder --mac",
     "dist:linux": "npm run transpile:electron && npm run build && electron-builder --linux",
@@ -25,7 +28,8 @@
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-dropzone": "^20.2.1"
+    "react-dropzone": "^20.2.1",
+    "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",

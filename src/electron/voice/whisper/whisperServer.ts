@@ -6,6 +6,7 @@ import os from "os";
 import path from "path";
 
 const DEFAULT_MODEL = "ggml-base.en-q5_1.bin";
+export const MAX_SECONDS_WHISPER_HEARS = 5;
 // Measured: 256 covers ~5 s of audio and cut a 3 s call from ~600 ms to
 // ~140 ms. Audio past 5 s is dropped. 192 made whisper repeat itself.
 const AUDIO_CONTEXT_FOR_5_SECONDS = 256;
@@ -179,8 +180,8 @@ function serverUrl(): Promise<string> {
   return serverUrlOnceModelLoaded;
 }
 
-export function preloadWhisperModel(): void {
-  serverUrl().catch((err) => console.error(err));
+export async function loadWhisperModel(): Promise<void> {
+  await serverUrl();
 }
 
 export function stopWhisperServer(): void {

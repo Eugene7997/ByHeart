@@ -40,10 +40,8 @@ export function initialWordTracking(words: ScriptWord[]): WordTracking {
   };
 }
 
-export function wordsHeard(transcript: string): string[] {
-  const whisperNonSpeechTags = /\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g;
-  return transcript
-    .replace(whisperNonSpeechTags, " ")
+export function wordsHeard(recentWords: string): string[] {
+  return recentWords
     .split(/\s+/)
     .map(normalizeWord)
     .filter((w) => w !== "");
@@ -141,8 +139,8 @@ function bestAlignment(
   heard: string[],
   nextWordIndex: number,
 ): HeardWordAlignment | undefined {
-  const wordsRepeatedFromPreviousTranscript = 20;
-  const from = Math.max(0, nextWordIndex - wordsRepeatedFromPreviousTranscript);
+  const wordsRepeatedFromPreviousRecentWords = 20;
+  const from = Math.max(0, nextWordIndex - wordsRepeatedFromPreviousRecentWords);
   const to = Math.min(words.length, nextWordIndex + MAX_WORDS_TO_LOOK_AHEAD);
   let best: HeardWordAlignment | undefined;
   let bestCount = 0;
@@ -192,12 +190,12 @@ function markReadAndSkipped(
   return { statuses, nextWordIndex };
 }
 
-export function applyTranscript(
+export function alignRecentWordsAndMarkRead(
   words: ScriptWord[],
   state: WordTracking,
-  transcript: string,
+  recentWords: string,
 ): WordTracking {
-  const heard = wordsHeard(transcript);
+  const heard = wordsHeard(recentWords);
   const alignment = bestAlignment(words, heard, state.nextWordIndex);
   return alignment ? markReadAndSkipped(state, alignment) : state;
 }

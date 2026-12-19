@@ -6,48 +6,67 @@ The reader clicks Start reading, reads aloud, then clicks Stop. Entering hidden 
 sequenceDiagram
     autonumber
     actor Reader
+    participant Teleprompter as Main window<br/>Teleprompter.tsx, speechSession.ts
     participant Mic as Microphone<br/>micStream.ts
-    participant Teleprompter as Main window<br/>Teleprompter.tsx
-    participant Main as Main process<br/>whisperIpc.ts, whisper.ts
-    participant Whisper as Whisper server<br/>separate program
+    participant Main as Main process<br/>speechSessionIpc.ts
+    participant Model as Speech model<br/>whisper/ or sherpa/
 
     Reader->>Teleprompter: click Start reading
     Teleprompter->>Mic: open mic
-    Mic->>Mic: keep newest 3 seconds of sound
+    Teleprompter->>Main: speech.openSession
+    Main->>Model: openSession(recentWordsReceiver)
 
-    loop while listening
-        Teleprompter->>Mic: is it silent?
-        opt not silent
-            Teleprompter->>Main: whisper.transcribe (wav, words already read)
-            Main->>Whisper: POST /inference
-            Whisper-->>Main: text
-            Main-->>Teleprompter: text
-            Teleprompter->>Teleprompter: applyTranscript(text)
-            opt nextWordIndex changed
-                Teleprompter-)Main: hiddenMode.reportProgressToOverlay (progress)
-            end
+    loop every 100 ms while listening
+        Mic->>Teleprompter: batch of sound
+        Teleprompter-)Main: speech.acceptAudio (samples)
+        Main->>Model: acceptAudio(samples)
+    end
+
+    loop when model hear new words
+        Model-)Main: onRecentWords(recentWords)
+        Main-)Teleprompter: speech.onRecentWords (recentWords)
+        Teleprompter->>Teleprompter: alignRecentWordsAndMarkRead(recentWords)
+        opt nextWordIndex changed
+            Teleprompter-)Main: hiddenMode.reportProgressToOverlay (progress)
+            Teleprompter-)Main: speech.acceptHint (wordsAlreadyRead)
         end
     end
 
     Reader->>Teleprompter: click Stop
+    Teleprompter->>Main: speech.closeSession
     Teleprompter->>Mic: release mic
 ```
 
-1. [Teleprompter.tsx:129](../../src/ui/teleprompter/Teleprompter.tsx#L129) Reader click button.
-2. [Teleprompter.tsx:133](../../src/ui/teleprompter/Teleprompter.tsx#L133) Ask for mic. Not allowed? Show error, stop.
-3. [micStream.ts:93](../../src/ui/voice/micStream.ts#L93) Sound keep coming in. Old sound overwritten.
-4. [Teleprompter.tsx:103](../../src/ui/teleprompter/Teleprompter.tsx#L103) Last half second quiet? Wait 100 ms, check again. No send.
-5. [Teleprompter.tsx:116](../../src/ui/teleprompter/Teleprompter.tsx#L116) Send last 3 seconds. Also send words already read, so whisper guess better.
-6. [whisper.ts:215](../../src/electron/voice/whisper.ts#L215) Main pass sound to whisper. Server not ready? Wait. Server dead? Launch new one.
-7. [whisper.ts:226](../../src/electron/voice/whisper.ts#L226) Whisper say what it heard.
-8. [whisper.ts:232](../../src/electron/voice/whisper.ts#L232) Clean extra spaces, give text back.
-9. [Teleprompter.tsx:119](../../src/ui/teleprompter/Teleprompter.tsx#L119) Find heard words in script, move position. No match? Stay. Reader already stop? Throw text away.
-10. [Teleprompter.tsx:77](../../src/ui/teleprompter/Teleprompter.tsx#L77) Tell main new position. Not in hidden mode? Main ignore it.
-11. [Teleprompter.tsx:143](../../src/ui/teleprompter/Teleprompter.tsx#L143) Reader click button again.
-12. [Teleprompter.tsx:97](../../src/ui/teleprompter/Teleprompter.tsx#L97) Turn mic off. Loop see mic gone, so loop finish.
+1. [Teleprompter.tsx:163](../../src/ui/teleprompter/Teleprompter.tsx#L163) Reader click button.
+2. [Teleprompter.tsx:120](../../src/ui/teleprompter/Teleprompter.tsx#L120) Ask for mic. Not allowed? Show error, stop.
+3. [speechSession.ts:8](../../src/ui/voice/speechSession.ts#L8) Wait until model loaded. Load fail? Show error, mic off.
+4. [speechSessionIpc.ts:36](../../src/electron/voice/speechSessionIpc.ts#L36) Get model, then open session. Main not know which model. Only [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts) know.
+5. [micStream.ts:63](../../src/ui/voice/micStream.ts#L63) Sound keep coming in, silence too.
+6. [speechSession.ts:13](../../src/ui/voice/speechSession.ts#L13) Pass it on.
+7. [speechSessionIpc.ts:48](../../src/electron/voice/speechSessionIpc.ts#L48) Model decide what to do with it. See below.
+8. [speechSessionIpc.ts:14](../../src/electron/voice/speechSessionIpc.ts#L14) Only newest words. Can repeat old words.
+9. Same line. Send to main window.
+10. [Teleprompter.tsx:95](../../src/ui/teleprompter/Teleprompter.tsx#L95) Find heard words in script, move position. No match? Stay.
+11. [Teleprompter.tsx:61](../../src/ui/teleprompter/Teleprompter.tsx#L61) Tell main new position. Not in hidden mode? Main ignore it.
+12. [Teleprompter.tsx:70](../../src/ui/teleprompter/Teleprompter.tsx#L70) Hint for model. Whisper use it as prompt. Sherpa ignore it.
+13. [Teleprompter.tsx:163](../../src/ui/teleprompter/Teleprompter.tsx#L163) Reader click button again.
+14. [Teleprompter.tsx:90](../../src/ui/teleprompter/Teleprompter.tsx#L90) Close session. Late words thrown away.
+15. Same line. Turn mic off.
+
+## What each model do with sound
+
+- Whisper cannot stream. [whisperRecognizer.ts:50](../../src/electron/voice/whisper/whisperRecognizer.ts#L50) Keep newest 3 seconds. [whisperRecognizer.ts:59](../../src/electron/voice/whisper/whisperRecognizer.ts#L59) Not silent? Send it to whisper server again and again.
+- Sherpa can stream. [sherpaRecognizer.ts:64](../../src/electron/voice/sherpa/sherpaRecognizer.ts#L64) Decode right away, text grow word by word.
+
+## Add new model
+
+1. Make folder in `src/electron/voice/`. Implement `SpeechRecognizer` from [speechRecognizer.ts](../../src/electron/voice/speechRecognizer.ts). Last word in `onRecentWords` can be half heard, matcher handle it.
+2. Add one line to `lazilyImportedRecognizers` in [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts).
+3. Run with `BYHEART_RECOGNIZER=<name>`.
+4. Want it in installer? Add model files to `extraResources` in `electron-builder.json`.
 
 ## Notes
 
-- Transcribe fail? Show error, mic off, loop finish.
-- What overlay do after step 10: see [hidden-mode-line-step.md](hidden-mode-line-step.md) steps 9 to 11.
+- Model fail while listening? Show error, mic off.
+- What overlay do after step 11: see [hidden-mode-line-step.md](hidden-mode-line-step.md) steps 9 to 11.
 - Preload not shown. It only pass messages through.

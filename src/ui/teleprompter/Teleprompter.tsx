@@ -1,44 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { Script } from "../../shared/scriptApi";
-import { MicStream, rootMeanSquare } from "../voice/micStream";
+import { MicStream } from "../voice/micStream";
 import {
-  applyTranscript,
+  alignRecentWordsAndMarkRead,
   initialWordTracking,
   jumpReaderTo,
   wordsFromScript,
   type WordTracking,
   type ScriptWord,
 } from "./scriptMatcher";
-import { encodeWav, WHISPER_SAMPLE_RATE } from "../voice/whisperWav";
+import { openSpeechSession } from "../voice/speechSession";
 import "./Teleprompter.css";
 
-// Must stay under the 5 s that AUDIO_CONTEXT_FOR_5_SECONDS in
-// src/electron/voice/whisper.ts lets whisper hear.
-const TRANSCRIBED_SECONDS_PER_PASS = 3;
-const SILENCE_CHECK_SECONDS = 0.5;
-const SILENCE_RMS = 0.01;
-const SILENCE_RECHECK_MS = 100;
-// Only words already read go in the prompt. Given upcoming words, whisper
-// echoes them back on noise or unclear audio, marking unspoken words as read.
-const PROMPT_WORDS_ALREADY_READ = 30;
-
 type Status = "idle" | "openingMic" | "listening";
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const errorMessage = (e: unknown) =>
   e instanceof Error ? e.message : String(e);
 
-function isSilent(mic: MicStream): boolean {
-  return rootMeanSquare(mic.recent(SILENCE_CHECK_SECONDS)) < SILENCE_RMS;
-}
-
-function wordsAlreadyRead(words: ScriptWord[], nextWordIndex: number): string {
+function collectWordsAlreadyRead(
+  words: ScriptWord[],
+  nextWordIndex: number,
+): string {
+  const enoughWordsForContext = 30;
   return words
-    .slice(
-      Math.max(0, nextWordIndex - PROMPT_WORDS_ALREADY_READ),
-      nextWordIndex,
-    )
+    .slice(Math.max(0, nextWordIndex - enoughWordsForContext), nextWordIndex)
     .map((w) => w.displayText)
     .join(" ");
 }
@@ -58,14 +43,13 @@ function Teleprompter({ script }: { script: Script }) {
     initialWordTracking(words),
   );
   const [status, setStatus] = useState<Status>("idle");
-  const [lastHeard, setLastHeard] = useState("");
+  const [recentWords, setRecentWords] = useState("");
   const [error, setError] = useState("");
   const micRef = useRef<MicStream | null>(null);
+  const closeSpeechSessionRef = useRef<(() => Promise<void>) | null>(null);
   const nextWordElementRef = useRef<HTMLSpanElement | null>(null);
-  const nextWordIndexForListenLoop = useRef(0);
 
   useEffect(() => {
-    nextWordIndexForListenLoop.current = match.nextWordIndex;
     nextWordElementRef.current?.scrollIntoView({
       block: "center",
       behavior: "smooth",
@@ -79,6 +63,13 @@ function Teleprompter({ script }: { script: Script }) {
       listening,
     });
   }, [match.nextWordIndex, listening]);
+
+  const wordsAlreadyRead = collectWordsAlreadyRead(words, match.nextWordIndex);
+  useEffect(() => {
+    if (listening) {
+      window.speech.acceptHint(wordsAlreadyRead);
+    }
+  }, [wordsAlreadyRead, listening]);
 
   useEffect(
     () =>
@@ -94,49 +85,44 @@ function Teleprompter({ script }: { script: Script }) {
   async function releaseMic() {
     const mic = micRef.current;
     micRef.current = null;
-    await mic?.stop();
+    const closeSpeechSession = closeSpeechSessionRef.current;
+    closeSpeechSessionRef.current = null;
+    await Promise.all([closeSpeechSession?.(), mic?.stop()]);
   }
 
-  async function listen(mic: MicStream) {
-    const stillListening = () => micRef.current === mic;
-    while (stillListening()) {
-      if (isSilent(mic)) {
-        await sleep(SILENCE_RECHECK_MS);
-        continue;
-      }
-      const wav = encodeWav(
-        mic.recent(TRANSCRIBED_SECONDS_PER_PASS),
-        WHISPER_SAMPLE_RATE,
-      );
-      const expectedWords = wordsAlreadyRead(
-        words,
-        nextWordIndexForListenLoop.current,
-      );
-      try {
-        const text = await window.whisper.transcribe(wav, expectedWords);
-        if (!stillListening()) break;
-        setLastHeard(text);
-        setMatch((m) => applyTranscript(words, m, text));
-      } catch (e) {
-        setError(errorMessage(e));
-        await releaseMic();
-        setStatus("idle");
-        return;
-      }
-    }
+  function findRecentWordsAndMoveNextWord(recentWords: string) {
+    setRecentWords(recentWords);
+    setMatch((m) => alignRecentWordsAndMarkRead(words, m, recentWords));
+  }
+
+  async function giveUpListening(e: unknown) {
+    setError(errorMessage(e));
+    await releaseMic();
+    setStatus("idle");
+  }
+
+  async function connectMicToRecognizer(mic: MicStream) {
+    const closeSpeechSession = await openSpeechSession(
+      mic,
+      findRecentWordsAndMoveNextWord,
+      giveUpListening,
+    );
+    const isMicReleasedMeanwhile = micRef.current !== mic;
+    if (isMicReleasedMeanwhile) {
+      await closeSpeechSession();
+    } else closeSpeechSessionRef.current = closeSpeechSession;
   }
 
   async function turnOnVoiceTracking() {
     setError("");
     setStatus("openingMic");
     try {
-      const mic = await MicStream.start(TRANSCRIBED_SECONDS_PER_PASS);
+      const mic = await MicStream.start();
       micRef.current = mic;
+      await connectMicToRecognizer(mic);
       setStatus("listening");
-      void listen(mic);
     } catch (e) {
-      setError(errorMessage(e));
-      setStatus("idle");
+      await giveUpListening(e);
     }
   }
 
@@ -161,7 +147,7 @@ function Teleprompter({ script }: { script: Script }) {
 
   function reset() {
     setMatch(initialWordTracking(words));
-    setLastHeard("");
+    setRecentWords("");
   }
 
   const doneCount = match.statuses.filter((s) => s === "done").length;
@@ -211,7 +197,7 @@ function Teleprompter({ script }: { script: Script }) {
                 <span
                   key={i}
                   ref={isNextWord ? nextWordElementRef : undefined}
-                  className={`word ${match.statuses[i]}${isNextWord ? " current" : ""}`}
+                  className={`word ${match.statuses[i]}${isNextWord ? " next" : ""}`}
                 >
                   {words[i].displayText}{" "}
                 </span>
@@ -223,7 +209,7 @@ function Teleprompter({ script }: { script: Script }) {
 
       {status === "listening" && (
         <p className="heard">
-          Heard: <em>{lastHeard || "…"}</em>
+          Heard: <em>{recentWords || "…"}</em>
         </p>
       )}
       {error && (

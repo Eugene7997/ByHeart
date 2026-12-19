@@ -6,8 +6,11 @@ import {
   preloadFor,
 } from "./platform/uiWindow.js";
 import { registerScriptIpc } from "./scripts/scriptIpc.js";
-import { preloadWhisperModel, stopWhisperServer } from "./voice/whisper.js";
-import { registerWhisperIpc } from "./voice/whisperIpc.js";
+import {
+  loadSelectedRecognizer,
+  unloadSelectedRecognizer,
+} from "./voice/selectRecognizer.js";
+import { registerSpeechSessionIpc } from "./voice/speechSessionIpc.js";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -31,15 +34,15 @@ function quitEvenIfOverlayIsOpen() {
 
 registerScriptIpc();
 registerHiddenModeIpc(() => mainWindow);
-registerWhisperIpc();
+registerSpeechSessionIpc();
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
-  stopWhisperServer();
+  unloadSelectedRecognizer();
 });
 
 app.on("ready", () => {
-  preloadWhisperModel();
+  loadSelectedRecognizer().catch((err) => console.error(err));
   mainWindow = createMainWindow();
   mainWindow.on("closed", quitEvenIfOverlayIsOpen);
   preventDroppedFilesFromReplacingUi(mainWindow);

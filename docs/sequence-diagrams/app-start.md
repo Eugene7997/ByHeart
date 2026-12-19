@@ -7,7 +7,7 @@ sequenceDiagram
     autonumber
     actor User
     participant Window as Main window<br/>main.tsx, ScriptLoader.tsx
-    participant Main as Main process<br/>main.ts, whisper.ts
+    participant Main as Main process<br/>main.ts, selectRecognizer.ts, whisperServer.ts
     participant Whisper as Whisper server<br/>separate program
 
     User->>Main: open app
@@ -23,11 +23,11 @@ sequenceDiagram
     end
 ```
 
-1. [main.ts:41](../../src/electron/main.ts#L41) Electron ready. App begin here.
-2. [main.ts:42](../../src/electron/main.ts#L42) Launch whisper early, so first transcribe not slow. No wait for it.
-3. [whisper.ts:170](../../src/electron/voice/whisper.ts#L170) Keep asking until server answer. Give up after 30 s. Fail? Only log it, next transcribe try again.
-4. [main.ts:43](../../src/electron/main.ts#L43) Make main window.
-5. [main.ts:46](../../src/electron/main.ts#L46) Load UI. Dev = Vite server, packaged = built file.
+1. [main.ts:44](../../src/electron/main.ts#L44) Electron ready. App begin here.
+2. [main.ts:45](../../src/electron/main.ts#L45) Load selected model early, so Start reading not slow. For whisper, this launch server. No wait for it.
+3. [whisperServer.ts:89](../../src/electron/voice/whisper/whisperServer.ts#L89) Keep asking until server answer. Give up after 30 s, or right away if server die. Fail? Only log it. Start reading try again.
+4. [main.ts:46](../../src/electron/main.ts#L46) Make main window.
+5. [main.ts:49](../../src/electron/main.ts#L49) Load UI. Dev = Vite server, packaged = built file.
 6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
 7. [ScriptLoader.tsx:23](../../src/ui/scripts/ScriptLoader.tsx#L23) Ask which files allowed.
 8. [scriptIpc.ts:38](../../src/electron/scripts/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
@@ -36,3 +36,4 @@ sequenceDiagram
 
 - Preload not shown. It only pass messages through.
 - `par` = parallel. Both parts happen at same time, so step 4 not wait for step 3.
+- Diagram show whisper, the default model. `BYHEART_RECOGNIZER=sherpa` load sherpa inside main process instead. No server.

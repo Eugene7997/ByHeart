@@ -1,6 +1,4 @@
-// whisper.cpp wants 16 kHz mono 16-bit PCM.
-export const WHISPER_SAMPLE_RATE = 16000;
-
+// whisper.cpp wants mono 16-bit PCM.
 export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffer {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
