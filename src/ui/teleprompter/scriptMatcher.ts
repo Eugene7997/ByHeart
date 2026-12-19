@@ -41,9 +41,7 @@ export function initialWordTracking(words: ScriptWord[]): WordTracking {
 }
 
 export function wordsHeard(recentWords: string): string[] {
-  const whisperNonSpeechTags = /\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g;
   return recentWords
-    .replace(whisperNonSpeechTags, " ")
     .split(/\s+/)
     .map(normalizeWord)
     .filter((w) => w !== "");

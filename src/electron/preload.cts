@@ -3,8 +3,8 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { HiddenModeApi } from "../shared/hiddenModeApi";
 import type { IpcChannel } from "../shared/ipcChannel";
 import type { ScriptApi } from "../shared/scriptApi";
+import type { SpeechApi } from "../shared/speechApi";
 import type { UiView, UiViewArgument } from "../shared/uiView";
-import type { WhisperApi } from "../shared/whisperApi";
 
 function invoke(channel: IpcChannel, ...args: unknown[]) {
   return ipcRenderer.invoke(channel, ...args);
@@ -17,11 +17,6 @@ const scripts: ScriptApi = {
   acceptedFileTypes: () => invoke("scripts.acceptedFileTypes"),
 };
 
-const whisper: WhisperApi = {
-  transcribe: (wav, prompt) =>
-    invoke("whisper.transcribe", wav, prompt),
-};
-
 function subscribe<T>(channel: IpcChannel, listener: (value: T) => void) {
   const handler = (_event: Electron.IpcRendererEvent, value: T) =>
     listener(value);
@@ -30,6 +25,16 @@ function subscribe<T>(channel: IpcChannel, listener: (value: T) => void) {
     ipcRenderer.off(channel, handler);
   };
 }
+
+const speech: SpeechApi = {
+  openSession: () => invoke("speech.openSession"),
+  acceptAudio: (samples) => void invoke("speech.acceptAudio", samples),
+  acceptHint: (wordsAlreadyRead) =>
+    void invoke("speech.acceptHint", wordsAlreadyRead),
+  closeSession: () => invoke("speech.closeSession"),
+  onRecentWords: (listener) => subscribe("speech.onRecentWords", listener),
+  onError: (listener) => subscribe("speech.onError", listener),
+};
 
 const hiddenMode: HiddenModeApi = {
   enter: (paragraphs, progress) =>
@@ -65,5 +70,5 @@ function uiViewFromArguments(): UiView {
 
 contextBridge.exposeInMainWorld("uiView", uiViewFromArguments());
 contextBridge.exposeInMainWorld("scripts", scripts);
-contextBridge.exposeInMainWorld("whisper", whisper);
+contextBridge.exposeInMainWorld("speech", speech);
 contextBridge.exposeInMainWorld("hiddenMode", hiddenMode);

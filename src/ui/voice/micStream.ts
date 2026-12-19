@@ -1,38 +1,6 @@
+import type { SpeechSampleRate } from "../../shared/speechApi";
 import monoPcmTapUrl from "./monoPcmTap.worklet.ts?worker&url";
 import { MONO_PCM_TAP } from "./monoPcmTap";
-import { WHISPER_SAMPLE_RATE } from "./whisperWav";
-
-class RollingSampleBuffer {
-  private readonly ring: Float32Array;
-  private totalSamplesAppended = 0;
-
-  constructor(capacity: number) {
-    this.ring = new Float32Array(capacity);
-  }
-
-  append(chunk: Float32Array) {
-    for (let i = 0; i < chunk.length; i++) {
-      this.ring[this.toRingIndex(this.totalSamplesAppended + i)] = chunk[i];
-    }
-    this.totalSamplesAppended += chunk.length;
-  }
-
-  /** Returns up to `count` of the newest samples, chronologically. */
-  mostRecentChrono(count: number): Float32Array {
-    const available = Math.min(this.totalSamplesAppended, this.ring.length);
-    const n = Math.min(count, available);
-    const firstIndex = this.totalSamplesAppended - n;
-    const out = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      out[i] = this.ring[this.toRingIndex(firstIndex + i)];
-    }
-    return out;
-  }
-
-  private toRingIndex(sampleIndex: number): number {
-    return sampleIndex % this.ring.length;
-  }
-}
 
 // TODO: Consider renaming for mono audio
 function openMic(): Promise<MediaStream> {
@@ -45,41 +13,34 @@ function openMic(): Promise<MediaStream> {
   });
 }
 
-function createContextResamplingToWhisperRate(): AudioContext {
-  return new AudioContext({ sampleRate: WHISPER_SAMPLE_RATE });
+const SPEECH_SAMPLE_RATE: SpeechSampleRate = 16000;
+
+function createContextResamplingToSpeechRate(): AudioContext {
+  return new AudioContext({ sampleRate: SPEECH_SAMPLE_RATE });
 }
 
 function stopTracks(media: MediaStream) {
   media.getTracks().forEach((track) => track.stop());
 }
 
-function secondsToSamples(seconds: number): number {
-  return Math.round(seconds * WHISPER_SAMPLE_RATE);
-}
-
 export class MicStream {
   private readonly ctx: AudioContext;
   private readonly media: MediaStream;
-  private readonly buffer: RollingSampleBuffer;
+  private readonly tap: AudioWorkletNode;
 
-  private constructor(
-    ctx: AudioContext,
-    media: MediaStream,
-    maxSeconds: number,
-  ) {
+  private constructor(ctx: AudioContext, media: MediaStream) {
     this.ctx = ctx;
     this.media = media;
-    this.buffer = new RollingSampleBuffer(secondsToSamples(maxSeconds));
+    this.tap = new AudioWorkletNode(ctx, MONO_PCM_TAP);
+    ctx.createMediaStreamSource(media).connect(this.tap);
   }
 
-  static async start(maxSeconds: number): Promise<MicStream> {
+  static async start(): Promise<MicStream> {
     const media = await openMic();
-    const ctx = createContextResamplingToWhisperRate();
+    const ctx = createContextResamplingToSpeechRate();
     try {
       await ctx.audioWorklet.addModule(monoPcmTapUrl);
-      const stream = new MicStream(ctx, media, maxSeconds);
-      stream.connectTap();
-      return stream;
+      return new MicStream(ctx, media);
     } catch (e) {
       stopTracks(media);
       await ctx.close();
@@ -87,26 +48,32 @@ export class MicStream {
     }
   }
 
-  private connectTap() {
-    const tap = new AudioWorkletNode(this.ctx, MONO_PCM_TAP);
-    tap.port.onmessage = (e: MessageEvent<Float32Array>) =>
-      this.buffer.append(e.data);
-    this.ctx.createMediaStreamSource(this.media).connect(tap);
-  }
-
-  recent(seconds: number): Float32Array {
-    return this.buffer.mostRecentChrono(secondsToSamples(seconds));
+  onAudio(
+    secondsPerBatch: number,
+    listener: (samples: Float32Array) => void,
+  ): () => void {
+    const batch = new Float32Array(
+      Math.round(secondsPerBatch * SPEECH_SAMPLE_RATE),
+    );
+    let filled = 0;
+    this.tap.port.onmessage = (e: MessageEvent<Float32Array>) => {
+      for (const sample of e.data) {
+        batch[filled++] = sample;
+        if (filled === batch.length) {
+          listener(batch.slice());
+          filled = 0;
+        }
+      }
+    };
+    return () => {
+      // Takes one listener at a time.
+      // Returns a function that disconnects it.
+      this.tap.port.onmessage = null;
+    };
   }
 
   async stop() {
     stopTracks(this.media);
     await this.ctx.close();
   }
-}
-
-export function rootMeanSquare(samples: Float32Array): number {
-  if (samples.length === 0) return 0;
-  let sumOfSquares = 0;
-  for (const s of samples) sumOfSquares += s * s;
-  return Math.sqrt(sumOfSquares / samples.length);
 }
