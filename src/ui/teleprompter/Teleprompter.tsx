@@ -190,9 +190,24 @@ function Teleprompter({
           </button>
           {openScriptButton}
         </div>
-        <span className="progress">
-          {doneCount} read · {skippedCount} skipped · {words.length} total
-        </span>
+        <div className="progress">
+          <div className="progress-counts">
+            <span>
+              Read <b>{doneCount}</b>
+            </span>
+            <span>
+              Skipped <b>{skippedCount}</b>
+            </span>
+            <span>
+              Total <b>{words.length}</b>
+            </span>
+          </div>
+          <progress
+            aria-label="Position in script"
+            value={match.nextWordIndex}
+            max={words.length}
+          />
+        </div>
       </div>
 
       <div className="script">
