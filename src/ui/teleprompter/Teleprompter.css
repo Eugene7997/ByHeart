@@ -1,9 +1,10 @@
 .teleprompter {
-  .controls {
+  .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 16px 24px;
+    margin-block: 16px;
   }
 
   .progress {
@@ -45,5 +46,11 @@
   .heard {
     margin-top: 12px;
     font-size: 15px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 }

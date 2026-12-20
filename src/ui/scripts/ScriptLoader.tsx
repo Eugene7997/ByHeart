@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import type {
   AcceptedFileTypes,
@@ -110,11 +110,11 @@ function ScriptLoader() {
       )}
 
       {state.status === 'loaded' && (
-        <header className="ingest-header">{openScriptButton}</header>
-      )}
-
-      {state.status === 'loaded' && (
-        <ScriptPreview key={state.remountKey} script={state.script} />
+        <ScriptPreview
+          key={state.remountKey}
+          script={state.script}
+          openScriptButton={openScriptButton}
+        />
       )}
 
       {isDragActive && (
@@ -133,7 +133,13 @@ function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
-function ScriptPreview({ script }: { script: Script }) {
+function ScriptPreview({
+  script,
+  openScriptButton,
+}: {
+  script: Script
+  openScriptButton: ReactNode
+}) {
   return (
     <div className="preview">
       <h3>{script.title}</h3>
@@ -141,7 +147,7 @@ function ScriptPreview({ script }: { script: Script }) {
         .{script.format} · {plural(script.paragraphs.length, 'paragraph')} ·{' '}
         {plural(script.wordCount, 'word')}
       </p>
-      <Teleprompter script={script} />
+      <Teleprompter script={script} openScriptButton={openScriptButton} />
     </div>
   )
 }
