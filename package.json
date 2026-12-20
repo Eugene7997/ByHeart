@@ -22,7 +22,9 @@
     "dist:win": "npm run transpile:electron && npm run build && electron-builder --win",
     "dist:mac": "npm run transpile:electron && npm run build && electron-builder --mac",
     "dist:linux": "npm run transpile:electron && npm run build && electron-builder --linux",
-    "dist:dir": "npm run transpile:electron && npm run build && electron-builder --dir"
+    "dist:dir": "npm run transpile:electron && npm run build && electron-builder --dir",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "lucide-react": "^1.92.0",
