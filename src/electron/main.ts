@@ -19,7 +19,13 @@ const KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN = {
 };
 
 function createMainWindow() {
+  const windowColor = "#171d25";
   return new BrowserWindow({
+    minWidth: 480,
+    minHeight: 480,
+    backgroundColor: windowColor,
+    titleBarStyle: "hidden",
+    titleBarOverlay: { color: "#00000000", symbolColor: "#f1f5f8", height: 38 },
     webPreferences: {
       ...preloadFor("main"),
       ...KEEP_VOICE_TRACKING_RUNNING_WHILE_HIDDEN,

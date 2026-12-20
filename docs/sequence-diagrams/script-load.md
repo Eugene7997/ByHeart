@@ -29,7 +29,7 @@ sequenceDiagram
     Loader->>Loader: show result
 ```
 
-1. [ScriptLoader.tsx:98](../../src/ui/scripts/ScriptLoader.tsx#L98) User click button.
+1. [ScriptLoader.tsx:84](../../src/ui/scripts/ScriptLoader.tsx#L84) User click button.
 2. [ScriptLoader.tsx:29](../../src/ui/scripts/ScriptLoader.tsx#L29) Show loading, ask main. Old script leave screen while loading, so its mic turn off.
 3. [scriptIpc.ts:44](../../src/electron/scripts/scriptIpc.ts#L44) Main open file picker. User cancel? Skip to 10.
 4. [ScriptLoader.tsx:46](../../src/ui/scripts/ScriptLoader.tsx#L46) User drop file. More than one? Show error, stop.

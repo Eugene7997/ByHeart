@@ -3,10 +3,9 @@ import ScriptLoader from "./scripts/ScriptLoader";
 
 function App() {
   return (
-    <>
-      <h1>ByHeart</h1>
+    <main className="main-window">
       <ScriptLoader />
-    </>
+    </main>
   );
 }
 

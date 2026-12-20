@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Script } from "../../shared/scriptApi";
 import { MicStream } from "../voice/micStream";
 import {
@@ -36,7 +36,13 @@ function wordIndicesByParagraph(words: ScriptWord[]): number[][] {
   return indicesOfEveryWordPerParagraph;
 }
 
-function Teleprompter({ script }: { script: Script }) {
+function Teleprompter({
+  script,
+  openScriptButton,
+}: {
+  script: Script;
+  openScriptButton: ReactNode;
+}) {
   const words = wordsFromScript(script);
   const wordIndicesPerParagraph = wordIndicesByParagraph(words);
   const [match, setMatch] = useState<WordTracking>(() =>
@@ -155,38 +161,60 @@ function Teleprompter({ script }: { script: Script }) {
 
   return (
     <div className="teleprompter">
-      <div className="controls">
-        <button
-          type="button"
-          className="primary"
-          onClick={
-            status === "listening" ? turnOffVoiceTracking : turnOnVoiceTracking
-          }
-          disabled={status === "openingMic"}
-        >
-          {status === "listening" ? "Stop" : "Start reading"}
-        </button>
-        <button
-          type="button"
-          className="primary"
-          onClick={reset}
-          disabled={match.nextWordIndex === 0}
-        >
-          Reset
-        </button>
-        <button
-          type="button"
-          className="primary"
-          onClick={enterHiddenModeWithVoiceTracking}
-          disabled={status === "openingMic"}
-          title="Show the script in a strip at the top of the screen that screen share can't see"
-        >
-          Hidden mode
-        </button>
-        <span className="progress">
-          {doneCount} read · {skippedCount} skipped · {words.length} total
-        </span>
+      <div className="toolbar">
+        <div className="controls">
+          <button
+            type="button"
+            className="primary"
+            onClick={
+              status === "listening" ? turnOffVoiceTracking : turnOnVoiceTracking
+            }
+            disabled={status === "openingMic"}
+          >
+            {status === "listening" ? "Stop" : "Start reading"}
+          </button>
+          <button
+            type="button"
+            onClick={reset}
+            disabled={match.nextWordIndex === 0}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={enterHiddenModeWithVoiceTracking}
+            disabled={status === "openingMic"}
+            title="Show the script in a strip at the top of the screen that screen share can't see"
+          >
+            Hidden mode
+          </button>
+          {openScriptButton}
+        </div>
+        <div className="progress">
+          <div className="progress-counts">
+            <span>
+              Read <b>{doneCount}</b>
+            </span>
+            <span>
+              Skipped <b>{skippedCount}</b>
+            </span>
+            <span>
+              Total <b>{words.length}</b>
+            </span>
+          </div>
+          <progress
+            aria-label="Position in script"
+            value={match.nextWordIndex}
+            max={words.length}
+          />
+        </div>
       </div>
+
+      {error && (
+        <p className="status error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="script">
         {wordIndicesPerParagraph.map((wordIndices, paragraphIndex) => (
@@ -207,16 +235,13 @@ function Teleprompter({ script }: { script: Script }) {
         ))}
       </div>
 
-      {status === "listening" && (
-        <p className="heard">
-          Heard: <em>{recentWords || "…"}</em>
-        </p>
-      )}
-      {error && (
-        <p className="status error" role="alert">
-          {error}
-        </p>
-      )}
+      <p className="heard">
+        {listening && (
+          <>
+            Heard: <em>{recentWords || "…"}</em>
+          </>
+        )}
+      </p>
     </div>
   );
 }

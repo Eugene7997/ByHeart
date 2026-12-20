@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#1f2a36"/>
+      <stop offset="1" stop-color="#0e141b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".75" cy="0" r=".9">
+      <stop stop-color="#33587c"/>
+      <stop offset="1" stop-color="#33587c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="current-line">
+      <stop stop-color="#1a86dc"/>
+      <stop offset="1" stop-color="#4db5ff"/>
+    </linearGradient>
+    <clipPath id="heart">
+      <path d="M512 396C490 350 452 325 406 325C338 325 285 378 285 443C285 560 400 645 512 719C624 645 739 560 739 443C739 378 686 325 618 325C572 325 534 350 512 396Z"/>
+    </clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(1.2) translate(-512 -518)">
+    <g clip-path="url(#heart)">
+      <path fill="#62788d" d="M285 325h454v18H285zM285 359h454v32H285zM285 407h454v33H285z"/>
+      <path fill="url(#current-line)" d="M285 456h454v38H285z"/>
+      <path fill="#f1f5f8" d="M285 510h454v33H285zM285 559h454v32H285zM285 607h454v32H285zM285 655h454v32H285zM285 703h454v16H285z"/>
+    </g>
+    <path fill="#1a86dc" d="M221 451l30 24-30 24z"/>
+    <path fill="#4db5ff" d="M803 451l-30 24 30 24z"/>
+  </g>
+</svg>

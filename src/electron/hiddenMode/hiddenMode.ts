@@ -36,10 +36,9 @@ function isProgress(value: unknown): value is ReadingProgress {
   return isWordIndex(v.nextWordIndex) && typeof v.listening === "boolean";
 }
 
-const OVERLAY_WIDTH_SHARE_OF_SCREEN = 0.6;
-const OVERLAY_MAX_WIDTH = 1100;
-const OVERLAY_HEIGHT = 120;
-const OVERLAY_TOP_MARGIN = 8;
+const OVERLAY_WIDTH_SHARE_OF_SCREEN = 0.7;
+const OVERLAY_MAX_WIDTH = 1250;
+const OVERLAY_HEIGHT = 52;
 
 function overlayAreaAtTopCenter(mainWindow: BrowserWindow): Electron.Rectangle {
   const { workArea } = screen.getDisplayMatching(mainWindow.getBounds());
@@ -48,7 +47,7 @@ function overlayAreaAtTopCenter(mainWindow: BrowserWindow): Electron.Rectangle {
   );
   return {
     x: Math.round(workArea.x + (workArea.width - width) / 2),
-    y: workArea.y + OVERLAY_TOP_MARGIN,
+    y: workArea.y,
     width,
     height: OVERLAY_HEIGHT,
   };
@@ -69,6 +68,7 @@ const FLOATING_OVERLAY_APPEARANCE: Electron.BrowserWindowConstructorOptions = {
   transparent: true,
   hasShadow: false,
   resizable: false,
+  movable: false,
   maximizable: false,
   minimizable: false,
   fullscreenable: false,
@@ -80,6 +80,11 @@ const STAY_OUT_OF_THE_SHARED_APPS_WAY: Electron.BrowserWindowConstructorOptions 
     skipTaskbar: true,
   };
 
+function setOverlayToBeClickThrough(window: BrowserWindow, clickThrough: boolean) {
+  const detectMouseMoves = { forward: true };
+  window.setIgnoreMouseEvents(clickThrough, detectMouseMoves);
+}
+
 function createOverlay(mainWindow: BrowserWindow): BrowserWindow {
   const window = new BrowserWindow({
     ...overlayAreaAtTopCenter(mainWindow),
@@ -89,6 +94,7 @@ function createOverlay(mainWindow: BrowserWindow): BrowserWindow {
   });
   hideFromScreenCapture(window);
   keepAboveEverything(window);
+  setOverlayToBeClickThrough(window, true);
   preventDroppedFilesFromReplacingUi(window);
   loadUi(window);
   return window;
@@ -218,6 +224,13 @@ export function registerHiddenModeIpc(
   handleFromOurOwnUiOnly(
     "hiddenMode.jumpVoiceTrackingTo",
     (_event, wordIndex) => forwardJumpToMainWindow(wordIndex),
+  );
+  handleFromOurOwnUiOnly(
+    "hiddenMode.setOverlayToBeClickThrough",
+    (_event, clickThrough) => {
+      if (!overlay || typeof clickThrough !== "boolean") return;
+      setOverlayToBeClickThrough(overlay, clickThrough);
+    },
   );
   handleFromOurOwnUiOnly("hiddenMode.shortcuts", () => SHORTCUTS);
 }

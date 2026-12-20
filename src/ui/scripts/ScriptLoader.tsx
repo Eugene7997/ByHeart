@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import type {
   AcceptedFileTypes,
@@ -78,6 +78,15 @@ function ScriptLoader() {
         ? `Only ${formats.join(', ')} files are supported`
         : 'Drop to load script'
 
+  const openScriptButton = (
+    <button
+      type="button"
+      onClick={() => load(window.scripts.open)}
+    >
+      Open script…
+    </button>
+  )
+
   return (
     <section
       {...getRootProps({
@@ -85,21 +94,8 @@ function ScriptLoader() {
       })}
     >
       <header className="ingest-header">
-        <div>
-          <h2>Load a script</h2>
-          <p>
-            Drop a file here or open one.
-            {formats.length > 0 && <> Supported: {formats.join(', ')}</>}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="primary"
-          onClick={() => load(window.scripts.open)}
-          disabled={state.status === 'loading'}
-        >
-          Open script…
-        </button>
+        <img src="./favicon.svg" alt="" />
+        <h1>ByHeart</h1>
       </header>
 
       {state.status === 'loading' && <p className="status">Reading file…</p>}
@@ -110,8 +106,20 @@ function ScriptLoader() {
         </p>
       )}
 
+      {(state.status === 'idle' || state.status === 'error') && (
+        <div className="drop-hint">
+          <h2>Drop a script here</h2>
+          {formats.length > 0 && <p>Supported: {formats.join(', ')}</p>}
+          {openScriptButton}
+        </div>
+      )}
+
       {state.status === 'loaded' && (
-        <ScriptPreview key={state.remountKey} script={state.script} />
+        <ScriptPreview
+          key={state.remountKey}
+          script={state.script}
+          openScriptButton={openScriptButton}
+        />
       )}
 
       {isDragActive && (
@@ -130,15 +138,23 @@ function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
-function ScriptPreview({ script }: { script: Script }) {
+function ScriptPreview({
+  script,
+  openScriptButton,
+}: {
+  script: Script
+  openScriptButton: ReactNode
+}) {
   return (
     <div className="preview">
-      <h3>{script.title}</h3>
-      <p className="meta">
-        .{script.format} · {plural(script.paragraphs.length, 'paragraph')} ·{' '}
-        {plural(script.wordCount, 'word')}
-      </p>
-      <Teleprompter script={script} />
+      <div className="about">
+        <h2 title={script.title}>{script.title}</h2>
+        <p>
+          .{script.format}, {plural(script.paragraphs.length, 'paragraph')},{' '}
+          {plural(script.wordCount, 'word')}
+        </p>
+      </div>
+      <Teleprompter script={script} openScriptButton={openScriptButton} />
     </div>
   )
 }

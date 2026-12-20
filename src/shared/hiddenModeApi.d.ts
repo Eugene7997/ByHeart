@@ -41,6 +41,7 @@ export interface HiddenModeApi {
 
   currentSession(): Promise<HiddenModeSession | null>;
   jumpVoiceTrackingTo(wordIndex: number): void;
+  setOverlayToBeClickThrough(clickThrough: boolean): void;
   onLineDirectionShortcut(
     listener: (direction: LineDirection) => void,
   ): Unsubscribe;
