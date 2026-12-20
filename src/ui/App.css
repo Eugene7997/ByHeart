@@ -1,5 +1,5 @@
 .main-window {
-  min-height: 100svh;
+  height: 100svh;
   background: var(--window-glow);
   font: 14px/1.45 var(--classic);
   letter-spacing: 0;

@@ -210,6 +210,12 @@ function Teleprompter({
         </div>
       </div>
 
+      {error && (
+        <p className="status error" role="alert">
+          {error}
+        </p>
+      )}
+
       <div className="script">
         {wordIndicesPerParagraph.map((wordIndices, paragraphIndex) => (
           <p key={paragraphIndex}>
@@ -229,16 +235,13 @@ function Teleprompter({
         ))}
       </div>
 
-      {status === "listening" && (
-        <p className="heard">
-          Heard: <em>{recentWords || "…"}</em>
-        </p>
-      )}
-      {error && (
-        <p className="status error" role="alert">
-          {error}
-        </p>
-      )}
+      <p className="heard">
+        {listening && (
+          <>
+            Heard: <em>{recentWords || "…"}</em>
+          </>
+        )}
+      </p>
     </div>
   );
 }

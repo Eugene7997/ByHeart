@@ -147,11 +147,13 @@ function ScriptPreview({
 }) {
   return (
     <div className="preview">
-      <h3>{script.title}</h3>
-      <p className="meta">
-        .{script.format} · {plural(script.paragraphs.length, 'paragraph')} ·{' '}
-        {plural(script.wordCount, 'word')}
-      </p>
+      <div className="about">
+        <h2 title={script.title}>{script.title}</h2>
+        <p>
+          .{script.format}, {plural(script.paragraphs.length, 'paragraph')},{' '}
+          {plural(script.wordCount, 'word')}
+        </p>
+      </div>
       <Teleprompter script={script} openScriptButton={openScriptButton} />
     </div>
   )

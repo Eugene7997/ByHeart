@@ -1,5 +1,7 @@
 .ingest {
   position: relative;
+  box-sizing: border-box;
+  height: 100%;
   display: flex;
   flex-direction: column;
   --window-padding: 24px;
@@ -59,9 +61,19 @@
 }
 
 .preview {
-  .meta {
-    font-size: 15px;
-    margin-bottom: 16px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  .about {
+    h2 {
+      font-size: 22px;
+      color: var(--text-h);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }
 
