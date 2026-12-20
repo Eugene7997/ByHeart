@@ -93,6 +93,11 @@ function ScriptLoader() {
         className: `ingest${isDragActive ? ' is-dragging' : ''}`,
       })}
     >
+      <header className="ingest-header">
+        <img src="./favicon.svg" alt="" />
+        <h1>ByHeart</h1>
+      </header>
+
       {state.status === 'loading' && <p className="status">Reading file…</p>}
 
       {state.status === 'error' && (

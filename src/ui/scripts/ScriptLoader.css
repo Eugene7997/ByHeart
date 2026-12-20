@@ -2,8 +2,34 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px;
+  --window-padding: 24px;
+  gap: 8px;
+  padding: 0 var(--window-padding) 12px;
+}
+
+.ingest-header {
+  --title-bar-left: env(titlebar-area-x, 0px);
+  --title-bar-width: env(titlebar-area-width, 100vw);
+  --window-buttons-on-right: calc(
+    100vw - var(--title-bar-left) - var(--title-bar-width)
+  );
+  flex: none;
+  height: env(titlebar-area-height, 38px);
+  margin-left: max(0px, var(--title-bar-left) - var(--window-padding));
+  margin-right: max(0px, var(--window-buttons-on-right));
+  app-region: drag;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
+  h1 {
+    font-size: 15px;
+    color: var(--text-h);
+  }
 }
 
 .status.error {
