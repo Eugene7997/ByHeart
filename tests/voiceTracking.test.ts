@@ -29,6 +29,15 @@ describe("Voice tracking", () => {
     expect(voiceTracking.getNextWord()).toBe("brown");
     expect(voiceTracking.getSkippedWords()).toEqual([]);
   });
+});
 
-  it.todo("match numbers spoken as words e.g. 100 -> one hundred");
+describe("Voice tracking, known limitations", () => {
+  it.fails("matches numbers spoken as words", () => {
+    const voiceTracking = createVoiceTracking("We sold 100 tickets today.");
+
+    voiceTracking.matchRecentWords("we sold one hundred tickets today");
+
+    expect(voiceTracking.getNextWord()).toBeUndefined();
+    expect(voiceTracking.getSkippedWords()).toEqual([]);
+  });
 });
