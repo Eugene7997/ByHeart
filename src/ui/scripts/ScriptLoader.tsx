@@ -78,36 +78,39 @@ function ScriptLoader() {
         ? `Only ${formats.join(', ')} files are supported`
         : 'Drop to load script'
 
+  const openScriptButton = (
+    <button
+      type="button"
+      onClick={() => load(window.scripts.open)}
+    >
+      Open script…
+    </button>
+  )
+
   return (
     <section
       {...getRootProps({
         className: `ingest${isDragActive ? ' is-dragging' : ''}`,
       })}
     >
-      <header className="ingest-header">
-        <div>
-          <h2>Load a script</h2>
-          <p>
-            Drop a file here or open one.
-            {formats.length > 0 && <> Supported: {formats.join(', ')}</>}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="primary"
-          onClick={() => load(window.scripts.open)}
-          disabled={state.status === 'loading'}
-        >
-          Open script…
-        </button>
-      </header>
-
       {state.status === 'loading' && <p className="status">Reading file…</p>}
 
       {state.status === 'error' && (
         <p className="status error" role="alert">
           {state.message}
         </p>
+      )}
+
+      {(state.status === 'idle' || state.status === 'error') && (
+        <div className="drop-hint">
+          <h2>Drop a script here</h2>
+          {formats.length > 0 && <p>Supported: {formats.join(', ')}</p>}
+          {openScriptButton}
+        </div>
+      )}
+
+      {state.status === 'loaded' && (
+        <header className="ingest-header">{openScriptButton}</header>
       )}
 
       {state.status === 'loaded' && (

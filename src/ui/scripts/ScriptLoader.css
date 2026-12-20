@@ -8,14 +8,7 @@
 
 .ingest-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-
-  h2 {
-    margin: 0 0 8px;
-    font-size: 36px;
-  }
+  justify-content: flex-end;
 }
 
 .status.error {
@@ -25,6 +18,23 @@
   color: var(--text-error);
   overflow-wrap: anywhere;
   background: var(--bg-sunken);
+}
+
+.drop-hint {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  border: 1px solid;
+  border-color: var(--bevel-sunken);
+  background: var(--panel);
+  text-align: center;
+
+  h2 {
+    font-size: 20px;
+    color: var(--text-h);
+  }
 }
 
 .preview {
