@@ -23,11 +23,11 @@ sequenceDiagram
     end
 ```
 
-1. [main.ts:44](../../src/electron/main.ts#L44) Electron ready. App begin here.
-2. [main.ts:45](../../src/electron/main.ts#L45) Load selected model early, so Start reading not slow. For whisper, this launch server. No wait for it.
+1. [main.ts:50](../../src/electron/main.ts#L50) Electron ready. App begin here.
+2. [main.ts:51](../../src/electron/main.ts#L51) Load selected model early, so Start reading not slow. For whisper, this launch server. No wait for it.
 3. [whisperServer.ts:89](../../src/electron/voice/whisper/whisperServer.ts#L89) Keep asking until server answer. Give up after 30 s, or right away if server die. Fail? Only log it. Start reading try again.
-4. [main.ts:46](../../src/electron/main.ts#L46) Make main window.
-5. [main.ts:49](../../src/electron/main.ts#L49) Load UI. Dev = Vite server, packaged = built file.
+4. [main.ts:52](../../src/electron/main.ts#L52) Make main window.
+5. [main.ts:55](../../src/electron/main.ts#L55) Load UI. Dev = Vite server, packaged = built file.
 6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
 7. [ScriptLoader.tsx:23](../../src/ui/scripts/ScriptLoader.tsx#L23) Ask which files allowed.
 8. [scriptIpc.ts:38](../../src/electron/scripts/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
