@@ -24,7 +24,8 @@
     "dist:linux": "npm run transpile:electron && npm run build && electron-builder --linux",
     "dist:dir": "npm run transpile:electron && npm run build && electron-builder --dir",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval": "vitest run --config vitest.evals.config.ts"
   },
   "dependencies": {
     "lucide-react": "^1.92.0",

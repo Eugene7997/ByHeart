@@ -36,3 +36,5 @@ personal_notes/
 resources/whisper/
 # sherpa-onnx model (npm run setup:sherpa)
 resources/sherpa/
+# eval scores (npm run eval)
+evals/results/
