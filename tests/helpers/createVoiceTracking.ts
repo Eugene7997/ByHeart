@@ -23,5 +23,17 @@ export function createVoiceTracking(rawText: string) {
     },
     getNextWord: () => words[tracking.nextWordIndex]?.displayText,
     getSkippedWords: () => wordsWithStatus("skipped"),
+    getWordsWithStatuses: () =>
+      words.map(({ displayText }, i) => ({
+        word: displayText,
+        status: tracking.statuses[i],
+      })),
+    // Same as collectWordsAlreadyRead in Teleprompter.tsx.
+    getWordsAlreadyRead: () =>
+      words
+        .slice(0, tracking.nextWordIndex)
+        .slice(-30)
+        .map((word) => word.displayText)
+        .join(" "),
   };
 }
