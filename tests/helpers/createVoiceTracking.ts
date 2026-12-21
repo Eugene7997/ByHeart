@@ -2,6 +2,7 @@ import { createScript } from "../../src/electron/scripts/ingestion/scriptBuilder
 import {
   alignRecentWordsAndMarkRead,
   initialWordTracking,
+  jumpReaderTo,
   wordsFromScript,
   type WordStatus,
 } from "../../src/ui/teleprompter/scriptMatcher";
@@ -20,6 +21,9 @@ export function createVoiceTracking(rawText: string) {
   return {
     matchRecentWords(recentWords: string) {
       tracking = alignRecentWordsAndMarkRead(words, tracking, recentWords);
+    },
+    jumpReaderTo(wordIndex: number) {
+      tracking = jumpReaderTo(words, tracking, wordIndex);
     },
     getNextWord: () => words[tracking.nextWordIndex]?.displayText,
     getSkippedWords: () => wordsWithStatus("skipped"),
