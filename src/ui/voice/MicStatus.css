@@ -13,9 +13,27 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    text-overflow: ellipsis;
+    border: 1px solid;
+    border-color: var(--bevel-raised);
+    color: var(--text-h);
+    background: var(--bg-sunken);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--text);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
 }
 
-.mic-status.notFound,
-.mic-status.failed {
+.mic-status.error {
   color: var(--text-error);
 }

@@ -1,40 +1,45 @@
-import { Mic, MicOff } from "lucide-react";
+import { Mic, MicOff, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { detectDefaultMicName } from "./detectMic";
+import { detectMics, type DetectedMics } from "./detectMic";
+import MicPicker from "./MicPicker";
 import "./MicStatus.css";
 
 type MicDetection =
   | { status: "detecting" }
-  | { status: "found"; micName: string }
+  | { status: "found"; detectedMics: DetectedMics }
   | { status: "notFound" }
   | { status: "failed" };
 
 async function detectMic(): Promise<MicDetection> {
   try {
-    const micName = await detectDefaultMicName();
-    return micName === null
+    const detectedMics = await detectMics();
+    return detectedMics === null
       ? { status: "notFound" }
-      : { status: "found", micName };
+      : { status: "found", detectedMics };
   } catch (e) {
     console.error(e);
     return { status: "failed" };
   }
 }
 
-function describeDetection(detection: MicDetection): string {
-  switch (detection.status) {
-    case "detecting":
-      return "Looking for a microphone…";
-    case "found":
-      return `Default mic: ${detection.micName}`;
-    case "notFound":
-      return "No microphone found. Plug one in to start reading.";
-    case "failed":
-      return "Could not check for microphones.";
-  }
+function MicMessage({
+  icon: Icon,
+  text,
+  isError = false,
+}: {
+  icon: LucideIcon;
+  text: string;
+  isError?: boolean;
+}) {
+  return (
+    <p className={`mic-status${isError ? " error" : ""}`} role="status">
+      <Icon size={16} aria-hidden="true" />
+      <span>{text}</span>
+    </p>
+  );
 }
 
-function MicStatus() {
+function MicStatus({ micInUse }: { micInUse: boolean }) {
   const [detection, setDetection] = useState<MicDetection>({
     status: "detecting",
   });
@@ -72,14 +77,29 @@ function MicStatus() {
     };
   }, []);
 
-  const Icon = detection.status === "notFound" ? MicOff : Mic;
-
-  return (
-    <p className={`mic-status ${detection.status}`} role="status">
-      <Icon size={16} aria-hidden="true" />
-      <span>{describeDetection(detection)}</span>
-    </p>
-  );
+  switch (detection.status) {
+    case "detecting":
+      return <MicMessage icon={Mic} text="Looking for a microphone…" />;
+    case "found":
+      return (
+        <div className="mic-status">
+          <Mic size={16} aria-hidden="true" />
+          <MicPicker {...detection.detectedMics} disabled={micInUse} />
+        </div>
+      );
+    case "notFound":
+      return (
+        <MicMessage
+          icon={MicOff}
+          text="No microphone found. Plug one in to start reading."
+          isError
+        />
+      );
+    case "failed":
+      return (
+        <MicMessage icon={Mic} text="Could not check for microphones." isError />
+      );
+  }
 }
 
 export default MicStatus;

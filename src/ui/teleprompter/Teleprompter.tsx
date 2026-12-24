@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Script } from "../../shared/scriptApi";
+import { readChosenMicId } from "../voice/chosenMicStorage";
 import { MicStream } from "../voice/micStream";
 import {
   alignRecentWordsAndMarkRead,
@@ -39,9 +40,11 @@ function wordIndicesByParagraph(words: ScriptWord[]): number[][] {
 function Teleprompter({
   script,
   openScriptButton,
+  onMicInUseChange,
 }: {
   script: Script;
   openScriptButton: ReactNode;
+  onMicInUseChange: (micInUse: boolean) => void;
 }) {
   const words = wordsFromScript(script);
   const wordIndicesPerParagraph = wordIndicesByParagraph(words);
@@ -69,6 +72,12 @@ function Teleprompter({
       listening,
     });
   }, [match.nextWordIndex, listening]);
+
+  const micInUse = status === "openingMic" || status === "listening";
+  useEffect(() => {
+    onMicInUseChange(micInUse);
+    return () => onMicInUseChange(false);
+  }, [micInUse, onMicInUseChange]);
 
   const wordsAlreadyRead = collectWordsAlreadyRead(words, match.nextWordIndex);
   useEffect(() => {
@@ -123,7 +132,7 @@ function Teleprompter({
     setError("");
     setStatus("openingMic");
     try {
-      const mic = await MicStream.start();
+      const mic = await MicStream.start(readChosenMicId());
       micRef.current = mic;
       await connectMicToRecognizer(mic);
       setStatus("listening");
