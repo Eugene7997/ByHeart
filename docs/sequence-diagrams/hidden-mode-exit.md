@@ -25,15 +25,15 @@ sequenceDiagram
     Main->>Teleprompter: show and focus main window
 ```
 
-1. [hiddenMode.ts:127](../../src/electron/hiddenMode/hiddenMode.ts#L127) Reader press shortcut. Go straight to main.
-2. [Overlay.tsx:131](../../src/ui/hiddenMode/Overlay.tsx#L131) Overlay ignore clicks but still see mouse move. So it know mouse is on X.
-3. [hiddenMode.ts:232](../../src/electron/hiddenMode/hiddenMode.ts#L232) Main make overlay take clicks.
-4. [Overlay.tsx:133](../../src/ui/hiddenMode/Overlay.tsx#L133) Reader click X.
-5. [hiddenMode.ts:218](../../src/electron/hiddenMode/hiddenMode.ts#L218) Main get exit message. Same exit code as shortcut.
-6. [hiddenMode.ts:153](../../src/electron/hiddenMode/hiddenMode.ts#L153) Give shortcuts back to other apps.
-7. [hiddenMode.ts:155](../../src/electron/hiddenMode/hiddenMode.ts#L155) Clear first, so closing overlay not run exit twice.
-8. [hiddenMode.ts:158](../../src/electron/hiddenMode/hiddenMode.ts#L158) Close strip.
-9. [hiddenMode.ts:162](../../src/electron/hiddenMode/hiddenMode.ts#L162) Main window back, at same reading position.
+1. [hiddenMode.ts:140](../../src/electron/hiddenMode/hiddenMode.ts#L140) Reader press shortcut. Go straight to main.
+2. [Overlay.tsx:151](../../src/ui/hiddenMode/Overlay.tsx#L151) Overlay ignore clicks but still see mouse move. So it know mouse is on X.
+3. [hiddenMode.ts:245](../../src/electron/hiddenMode/hiddenMode.ts#L245) Main make overlay take clicks.
+4. [Overlay.tsx:153](../../src/ui/hiddenMode/Overlay.tsx#L153) Reader click X.
+5. [hiddenMode.ts:231](../../src/electron/hiddenMode/hiddenMode.ts#L231) Main get exit message. Same exit code as shortcut.
+6. [hiddenMode.ts:166](../../src/electron/hiddenMode/hiddenMode.ts#L166) Give shortcuts back to other apps.
+7. [hiddenMode.ts:168](../../src/electron/hiddenMode/hiddenMode.ts#L168) Clear first, so closing overlay not run exit twice.
+8. [hiddenMode.ts:171](../../src/electron/hiddenMode/hiddenMode.ts#L171) Close strip.
+9. [hiddenMode.ts:175](../../src/electron/hiddenMode/hiddenMode.ts#L175) Main window back, at same reading position.
 
 ## Notes
 

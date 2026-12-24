@@ -14,7 +14,11 @@ type LoadState =
   | { status: 'loaded'; script: Script; remountKey: number }
   | { status: 'error'; message: string }
 
-function ScriptLoader() {
+function ScriptLoader({
+  onMicInUseChange,
+}: {
+  onMicInUseChange: (micInUse: boolean) => void
+}) {
   const [state, setState] = useState<LoadState>({ status: 'idle' })
   const [accept, setAccept] = useState<AcceptedFileTypes | null>(null)
   const [noItemsDragged, setNoItemsDragged] = useState(0)
@@ -119,6 +123,7 @@ function ScriptLoader() {
           key={state.remountKey}
           script={state.script}
           openScriptButton={openScriptButton}
+          onMicInUseChange={onMicInUseChange}
         />
       )}
 
@@ -141,9 +146,11 @@ function plural(n: number, word: string) {
 function ScriptPreview({
   script,
   openScriptButton,
+  onMicInUseChange,
 }: {
   script: Script
   openScriptButton: ReactNode
+  onMicInUseChange: (micInUse: boolean) => void
 }) {
   return (
     <div className="preview">
@@ -154,7 +161,11 @@ function ScriptPreview({
           {plural(script.wordCount, 'word')}
         </p>
       </div>
-      <Teleprompter script={script} openScriptButton={openScriptButton} />
+      <Teleprompter
+        script={script}
+        openScriptButton={openScriptButton}
+        onMicInUseChange={onMicInUseChange}
+      />
     </div>
   )
 }

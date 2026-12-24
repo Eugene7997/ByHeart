@@ -29,17 +29,17 @@ sequenceDiagram
     Loader->>Loader: show result
 ```
 
-1. [ScriptLoader.tsx:84](../../src/ui/scripts/ScriptLoader.tsx#L84) User click button.
-2. [ScriptLoader.tsx:29](../../src/ui/scripts/ScriptLoader.tsx#L29) Show loading, ask main. Old script leave screen while loading, so its mic turn off.
+1. [ScriptLoader.tsx:88](../../src/ui/scripts/ScriptLoader.tsx#L88) User click button.
+2. [ScriptLoader.tsx:33](../../src/ui/scripts/ScriptLoader.tsx#L33) Show loading, ask main. Old script leave screen while loading, so its mic turn off.
 3. [scriptIpc.ts:44](../../src/electron/scripts/scriptIpc.ts#L44) Main open file picker. User cancel? Skip to 10.
-4. [ScriptLoader.tsx:46](../../src/ui/scripts/ScriptLoader.tsx#L46) User drop file. More than one? Show error, stop.
-5. [ScriptLoader.tsx:55](../../src/ui/scripts/ScriptLoader.tsx#L55) Send file. Preload swap it for real path on disk. Loading same as 2.
+4. [ScriptLoader.tsx:50](../../src/ui/scripts/ScriptLoader.tsx#L50) User drop file. More than one? Show error, stop.
+5. [ScriptLoader.tsx:59](../../src/ui/scripts/ScriptLoader.tsx#L59) Send file. Preload swap it for real path on disk. Loading same as 2.
 6. [scriptIpc.ts:45](../../src/electron/scripts/scriptIpc.ts#L45) Have path, go read it. Drop do same at line 55.
 7. [index.ts:63](../../src/electron/scripts/ingestion/index.ts#L63) Find parser by extension. Unknown type or file too big? Error.
 8. [index.ts:87](../../src/electron/scripts/ingestion/index.ts#L87) Read file, parser turn it to text, then build script.
 9. [index.ts:109](../../src/electron/scripts/ingestion/index.ts#L109) Never throw. Always give ok or error with message.
 10. [scriptIpc.ts:55](../../src/electron/scripts/scriptIpc.ts#L55) Pass result back to window.
-11. [ScriptLoader.tsx:30](../../src/ui/scripts/ScriptLoader.tsx#L30) Ok = show script. Canceled = put old script back, but reading position start over. Error = show message.
+11. [ScriptLoader.tsx:34](../../src/ui/scripts/ScriptLoader.tsx#L34) Ok = show script. Canceled = put old script back, but reading position start over. Error = show message.
 
 ## Notes
 

@@ -3,14 +3,41 @@ import monoPcmTapUrl from "./monoPcmTap.worklet.ts?worker&url";
 import { MONO_PCM_TAP } from "./monoPcmTap";
 
 // TODO: Consider renaming for mono audio
-function openMic(): Promise<MediaStream> {
+function openDefaultMic(): Promise<MediaStream> {
+  return requestAudio({});
+}
+
+function openExactMic(micId: string): Promise<MediaStream> {
+  // Without "exact", Chromium ignores the id and opens the default mic.
+  return requestAudio({ deviceId: { exact: micId } });
+}
+
+function requestAudio(device: MediaTrackConstraints): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     audio: {
+      ...device,
       channelCount: 1, // Rmb, its a preference, not constrainted! Worklet has downmix to enforce otherwise too rigid.
       echoCancellation: true,
       noiseSuppression: true,
     },
   });
+}
+
+async function openChosenOrDefaultMic(
+  chosenMicId: string | null,
+): Promise<MediaStream> {
+  if (chosenMicId === null) {
+    return openDefaultMic();
+  }
+  try {
+    return await openExactMic(chosenMicId);
+  } catch (e) {
+    const isChosenMicUnplugged = e instanceof OverconstrainedError;
+    if (isChosenMicUnplugged) {
+      return openDefaultMic();
+    }
+    throw e;
+  }
 }
 
 const SPEECH_SAMPLE_RATE: SpeechSampleRate = 16000;
@@ -35,8 +62,8 @@ export class MicStream {
     ctx.createMediaStreamSource(media).connect(this.tap);
   }
 
-  static async start(): Promise<MicStream> {
-    const media = await openMic();
+  static async start(chosenMicId: string | null): Promise<MicStream> {
+    const media = await openChosenOrDefaultMic(chosenMicId);
     const ctx = createContextResamplingToSpeechRate();
     try {
       await ctx.audioWorklet.addModule(monoPcmTapUrl);
@@ -70,6 +97,13 @@ export class MicStream {
       // Returns a function that disconnects it.
       this.tap.port.onmessage = null;
     };
+  }
+
+  onMicLost(listener: () => void) {
+    // The browser fires "ended" when the mic is unplugged, not when we stop it.
+    this.media
+      .getAudioTracks()
+      .forEach((track) => track.addEventListener("ended", listener));
   }
 
   async stop() {

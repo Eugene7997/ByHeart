@@ -37,20 +37,20 @@ sequenceDiagram
     Teleprompter->>Mic: release mic
 ```
 
-1. [Teleprompter.tsx:170](../../src/ui/teleprompter/Teleprompter.tsx#L170) Reader click button.
-2. [Teleprompter.tsx:126](../../src/ui/teleprompter/Teleprompter.tsx#L126) Ask for mic. Not allowed? Show error, stop.
+1. [Teleprompter.tsx:183](../../src/ui/teleprompter/Teleprompter.tsx#L183) Reader click button.
+2. [Teleprompter.tsx:134](../../src/ui/teleprompter/Teleprompter.tsx#L134) Ask for chosen mic, or default if none chosen or it is unplugged. Not allowed? Show error, stop.
 3. [speechSession.ts:8](../../src/ui/voice/speechSession.ts#L8) Wait until model loaded. Load fail? Show error, mic off.
 4. [speechSessionIpc.ts:36](../../src/electron/voice/speechSessionIpc.ts#L36) Get model, then open session. Main not know which model. Only [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts) know.
-5. [micStream.ts:63](../../src/ui/voice/micStream.ts#L63) Sound keep coming in, silence too.
+5. [micStream.ts:90](../../src/ui/voice/micStream.ts#L90) Sound keep coming in, silence too.
 6. [speechSession.ts:13](../../src/ui/voice/speechSession.ts#L13) Pass it on.
 7. [speechSessionIpc.ts:48](../../src/electron/voice/speechSessionIpc.ts#L48) Model decide what to do with it. See below.
 8. [speechSessionIpc.ts:14](../../src/electron/voice/speechSessionIpc.ts#L14) Only newest words. Can repeat old words.
 9. Same line. Send to main window.
-10. [Teleprompter.tsx:101](../../src/ui/teleprompter/Teleprompter.tsx#L101) Find heard words in script, move position. No match? Stay.
-11. [Teleprompter.tsx:67](../../src/ui/teleprompter/Teleprompter.tsx#L67) Tell main new position. Not in hidden mode? Main ignore it.
-12. [Teleprompter.tsx:76](../../src/ui/teleprompter/Teleprompter.tsx#L76) Hint for model. Whisper use it as prompt. Sherpa ignore it.
-13. [Teleprompter.tsx:170](../../src/ui/teleprompter/Teleprompter.tsx#L170) Reader click button again.
-14. [Teleprompter.tsx:96](../../src/ui/teleprompter/Teleprompter.tsx#L96) Close session. Late words thrown away.
+10. [Teleprompter.tsx:109](../../src/ui/teleprompter/Teleprompter.tsx#L109) Find heard words in script, move position. No match? Stay.
+11. [Teleprompter.tsx:69](../../src/ui/teleprompter/Teleprompter.tsx#L69) Tell main new position. Not in hidden mode? Main ignore it.
+12. [Teleprompter.tsx:84](../../src/ui/teleprompter/Teleprompter.tsx#L84) Hint for model. Whisper use it as prompt. Sherpa ignore it.
+13. [Teleprompter.tsx:183](../../src/ui/teleprompter/Teleprompter.tsx#L183) Reader click button again.
+14. [Teleprompter.tsx:104](../../src/ui/teleprompter/Teleprompter.tsx#L104) Close session. Late words thrown away.
 15. Same line. Turn mic off.
 
 ## What each model do with sound
@@ -67,6 +67,6 @@ sequenceDiagram
 
 ## Notes
 
-- Model fail while listening? Show error, mic off.
+- Model fail or mic unplugged while listening? Show error, mic off, position kept. In hidden mode, overlay stay open and show red crossed mic. Line step still work.
 - What overlay do after step 11: see [hidden-mode-line-step.md](hidden-mode-line-step.md) steps 9 to 11.
 - Preload not shown. It only pass messages through.

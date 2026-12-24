@@ -93,12 +93,14 @@ body:has(.overlay) {
 }
 
 .overlay-mic {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--bevel-light);
+  display: grid;
+  flex: none;
+  color: var(--text);
 
-  &.on {
-    background: var(--accent);
+  &.listening {
+    color: var(--accent);
+  }
+  &.failed {
+    color: #ff4d4d;
   }
 }

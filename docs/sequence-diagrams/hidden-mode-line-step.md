@@ -27,17 +27,17 @@ sequenceDiagram
     end
 ```
 
-1. [hiddenMode.ts:125](../../src/electron/hiddenMode/hiddenMode.ts#L125) Reader press shortcut. Down = next line, up = previous.
-2. [hiddenMode.ts:112](../../src/electron/hiddenMode/hiddenMode.ts#L112) Main tell overlay which way to go.
-3. [Overlay.tsx:79](../../src/ui/hiddenMode/Overlay.tsx#L79) Overlay pick target line, get its first word. Already at first/last line? Stay, go to start of same line.
-4. [Overlay.tsx:87](../../src/ui/hiddenMode/Overlay.tsx#L87) Show new line now. No wait for main window, so feel instant.
-5. [Overlay.tsx:88](../../src/ui/hiddenMode/Overlay.tsx#L88) Overlay tell main: reader now at this word.
-6. [hiddenMode.ts:212](../../src/electron/hiddenMode/hiddenMode.ts#L212) Main pass word to hidden main window.
-7. [Teleprompter.tsx:83](../../src/ui/teleprompter/Teleprompter.tsx#L83) Move reading position there. Unread words jumped over = skipped.
-8. [Teleprompter.tsx:67](../../src/ui/teleprompter/Teleprompter.tsx#L67) Position changed? Report new position back. Same position = no report, stop here.
-9. [hiddenMode.ts:206](../../src/electron/hiddenMode/hiddenMode.ts#L206) Main remember latest position.
-10. [hiddenMode.ts:207](../../src/electron/hiddenMode/hiddenMode.ts#L207) Main send position to overlay.
-11. [Overlay.tsx:47](../../src/ui/hiddenMode/Overlay.tsx#L47) Overlay use position from main window. Main window is the boss.
+1. [hiddenMode.ts:138](../../src/electron/hiddenMode/hiddenMode.ts#L138) Reader press shortcut. Down = next line, up = previous.
+2. [hiddenMode.ts:125](../../src/electron/hiddenMode/hiddenMode.ts#L125) Main tell overlay which way to go.
+3. [Overlay.tsx:99](../../src/ui/hiddenMode/Overlay.tsx#L99) Overlay pick target line, get its first word. Already at first/last line? Stay, go to start of same line.
+4. [Overlay.tsx:107](../../src/ui/hiddenMode/Overlay.tsx#L107) Show new line now. No wait for main window, so feel instant.
+5. [Overlay.tsx:108](../../src/ui/hiddenMode/Overlay.tsx#L108) Overlay tell main: reader now at this word.
+6. [hiddenMode.ts:225](../../src/electron/hiddenMode/hiddenMode.ts#L225) Main pass word to hidden main window.
+7. [Teleprompter.tsx:91](../../src/ui/teleprompter/Teleprompter.tsx#L91) Move reading position there. Unread words jumped over = skipped.
+8. [Teleprompter.tsx:69](../../src/ui/teleprompter/Teleprompter.tsx#L69) Position changed? Report new position back. Same position = no report, stop here.
+9. [hiddenMode.ts:219](../../src/electron/hiddenMode/hiddenMode.ts#L219) Main remember latest position.
+10. [hiddenMode.ts:220](../../src/electron/hiddenMode/hiddenMode.ts#L220) Main send position to overlay.
+11. [Overlay.tsx:67](../../src/ui/hiddenMode/Overlay.tsx#L67) Overlay use position from main window. Main window is the boss.
 
 ## Notes
 

@@ -1,0 +1,39 @@
+.mic-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 24px 12px;
+
+  svg {
+    flex: none;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    text-overflow: ellipsis;
+    border: 1px solid;
+    border-color: var(--bevel-raised);
+    color: var(--text-h);
+    background: var(--bg-sunken);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--text);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+.mic-status.error {
+  color: var(--text-error);
+}

@@ -5,6 +5,7 @@ import type {
   HiddenModeShortcuts,
   LineDirection,
   ReadingProgress,
+  VoiceTrackingStatus,
 } from "../../shared/hiddenModeApi.js";
 import type { IpcChannel } from "../../shared/ipcChannel.js";
 import { handleFromOurOwnUiOnly } from "../platform/ipcSecurity.js";
@@ -29,11 +30,23 @@ function isWordIndex(value: unknown): value is number {
   );
 }
 
+function isVoiceTrackingStatus(value: unknown): value is VoiceTrackingStatus {
+  const statuses: unknown[] = [
+    "idle",
+    "openingMic",
+    "listening",
+    "failed",
+  ] satisfies VoiceTrackingStatus[];
+  return statuses.includes(value);
+}
+
 // TODO: Consider using Zod later on for type guarding
 function isProgress(value: unknown): value is ReadingProgress {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Partial<ReadingProgress>;
-  return isWordIndex(v.nextWordIndex) && typeof v.listening === "boolean";
+  return (
+    isWordIndex(v.nextWordIndex) && isVoiceTrackingStatus(v.voiceTracking)
+  );
 }
 
 const OVERLAY_WIDTH_SHARE_OF_SCREEN = 0.7;
