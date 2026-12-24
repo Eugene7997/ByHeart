@@ -20,6 +20,7 @@ Shows files, not classes. Arrow = imports. Dotted = no import, goes through prel
 flowchart TB
     subgraph UI["UI (src/ui)"]
         mainTsx[main.tsx] --> App[App.tsx] --> ScriptLoader[ScriptLoader.tsx] --> Teleprompter[Teleprompter.tsx]
+        App --> MicStatus[MicStatus.tsx] --> detectMic[detectMic.ts]
         mainTsx --> Overlay[Overlay.tsx]
         Teleprompter --> scriptMatcher[scriptMatcher.ts]
         Teleprompter --> micStream[micStream.ts]

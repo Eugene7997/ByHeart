@@ -6,7 +6,7 @@ The user opens ByHeart.
 sequenceDiagram
     autonumber
     actor User
-    participant Window as Main window<br/>main.tsx, ScriptLoader.tsx
+    participant Window as Main window<br/>main.tsx, ScriptLoader.tsx, MicStatus.tsx
     participant Main as Main process<br/>main.ts, selectRecognizer.ts, whisperServer.ts
     participant Whisper as Whisper server<br/>separate program
 
@@ -20,6 +20,7 @@ sequenceDiagram
         Window->>Window: pick view from window.uiView
         Window->>Main: scripts.acceptedFileTypes
         Main-->>Window: file types
+        Window->>Window: detect default mic
     end
 ```
 
@@ -31,6 +32,7 @@ sequenceDiagram
 6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
 7. [ScriptLoader.tsx:23](../../src/ui/scripts/ScriptLoader.tsx#L23) Ask which files allowed.
 8. [scriptIpc.ts:38](../../src/electron/scripts/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.
+9. [MicStatus.tsx:59](../../src/ui/voice/MicStatus.tsx#L59) Find default mic, show name at bottom. Check again on every plug or unplug.
 
 ## Notes
 

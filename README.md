@@ -58,7 +58,7 @@ Test hidden mode with your own meeting app before an important call.
 
 | Problem | Try this |
 |---|---|
-| The script doesn't move | Check that your system allows ByHeart to use the microphone, and that the right input device is the default. The **Heard** text under the script shows what was recognized. |
+| The script doesn't move | Check that your system allows ByHeart to use the microphone, and that the microphone named at the bottom of the window is the one you want. ByHeart uses your system default. The **Heard** text under the script shows what was recognized. |
 | ByHeart lost your place | In hidden mode, step to the right line with the shortcuts. |
 | Hidden mode says a shortcut is already used | Close the other app that uses it, then try again. |
 
