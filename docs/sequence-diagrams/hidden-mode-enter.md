@@ -31,19 +31,19 @@ sequenceDiagram
     end
 ```
 
-1. [Teleprompter.tsx:185](../../src/ui/teleprompter/Teleprompter.tsx#L185) Reader click button.
-2. [Teleprompter.tsx:142](../../src/ui/teleprompter/Teleprompter.tsx#L142) Send script and current position to main.
-3. [hiddenMode.ts:188](../../src/electron/hiddenMode/hiddenMode.ts#L188) Grab 3 shortcuts. Other app has one? Give back error, stay in main window.
-4. [hiddenMode.ts:195](../../src/electron/hiddenMode/hiddenMode.ts#L195) Main remember script and position. Overlay ask for it later.
-5. [hiddenMode.ts:196](../../src/electron/hiddenMode/hiddenMode.ts#L196) Make strip at top of screen. Always on top, hidden from screen share. Clicks pass through to app underneath.
-6. [hiddenMode.ts:200](../../src/electron/hiddenMode/hiddenMode.ts#L200) Hide main window. It still run in background.
-7. [hiddenMode.ts:201](../../src/electron/hiddenMode/hiddenMode.ts#L201) Tell main window it worked.
-8. [Overlay.tsx:48](../../src/ui/hiddenMode/Overlay.tsx#L48) Overlay loaded, ask for script.
-9. [hiddenMode.ts:219](../../src/electron/hiddenMode/hiddenMode.ts#L219) Give saved script and position.
-10. [Overlay.tsx:53](../../src/ui/hiddenMode/Overlay.tsx#L53) Ask shortcut keys, for button hints.
-11. [hiddenMode.ts:235](../../src/electron/hiddenMode/hiddenMode.ts#L235) Give shortcut keys.
-12. [Overlay.tsx:66](../../src/ui/hiddenMode/Overlay.tsx#L66) Cut script into lines that fit strip. Show current and next line.
-13. [Teleprompter.tsx:151](../../src/ui/teleprompter/Teleprompter.tsx#L151) Turn mic on if off. Mic fail? Error show in hidden main window, so reader not see it.
+1. [Teleprompter.tsx:198](../../src/ui/teleprompter/Teleprompter.tsx#L198) Reader click button.
+2. [Teleprompter.tsx:156](../../src/ui/teleprompter/Teleprompter.tsx#L156) Send script and current position to main.
+3. [hiddenMode.ts:201](../../src/electron/hiddenMode/hiddenMode.ts#L201) Grab 3 shortcuts. Other app has one? Give back error, stay in main window.
+4. [hiddenMode.ts:208](../../src/electron/hiddenMode/hiddenMode.ts#L208) Main remember script and position. Overlay ask for it later.
+5. [hiddenMode.ts:209](../../src/electron/hiddenMode/hiddenMode.ts#L209) Make strip at top of screen. Always on top, hidden from screen share. Clicks pass through to app underneath.
+6. [hiddenMode.ts:213](../../src/electron/hiddenMode/hiddenMode.ts#L213) Hide main window. It still run in background.
+7. [hiddenMode.ts:214](../../src/electron/hiddenMode/hiddenMode.ts#L214) Tell main window it worked.
+8. [Overlay.tsx:68](../../src/ui/hiddenMode/Overlay.tsx#L68) Overlay loaded, ask for script.
+9. [hiddenMode.ts:232](../../src/electron/hiddenMode/hiddenMode.ts#L232) Give saved script and position.
+10. [Overlay.tsx:73](../../src/ui/hiddenMode/Overlay.tsx#L73) Ask shortcut keys, for button hints.
+11. [hiddenMode.ts:248](../../src/electron/hiddenMode/hiddenMode.ts#L248) Give shortcut keys.
+12. [Overlay.tsx:86](../../src/ui/hiddenMode/Overlay.tsx#L86) Cut script into lines that fit strip. Show current and next line.
+13. [Teleprompter.tsx:164](../../src/ui/teleprompter/Teleprompter.tsx#L164) Turn mic on if off. Mic fail? Error text show in hidden main window, overlay show red crossed mic.
 
 ## Notes
 

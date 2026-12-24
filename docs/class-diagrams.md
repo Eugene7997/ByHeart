@@ -21,6 +21,8 @@ flowchart TB
     subgraph UI["UI (src/ui)"]
         mainTsx[main.tsx] --> App[App.tsx] --> ScriptLoader[ScriptLoader.tsx] --> Teleprompter[Teleprompter.tsx]
         App --> MicStatus[MicStatus.tsx] --> detectMic[detectMic.ts]
+        MicStatus --> MicPicker[MicPicker.tsx] --> chosenMicStorage[chosenMicStorage.ts]
+        Teleprompter --> chosenMicStorage
         mainTsx --> Overlay[Overlay.tsx]
         Teleprompter --> scriptMatcher[scriptMatcher.ts]
         Teleprompter --> micStream[micStream.ts]
@@ -219,8 +221,9 @@ classDiagram
     }
     class MicStream {
         -tap AudioWorkletNode
-        +start()$ Promise~MicStream~
+        +start(chosenMicId)$ Promise~MicStream~
         +onAudio(secondsPerBatch, listener) function
+        +onMicLost(listener) void
         +stop() Promise
     }
     class MonoPcmTap {
@@ -406,7 +409,7 @@ classDiagram
     class ReadingProgress {
         <<type>>
         +nextWordIndex number
-        +listening boolean
+        +voiceTracking VoiceTrackingStatus
     }
     class HiddenModeShortcuts {
         <<type>>

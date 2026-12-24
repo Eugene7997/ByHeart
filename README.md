@@ -33,9 +33,11 @@ There is no public release yet. For now, [run it from source](#quick-start).
 
 Click **Stop** to turn the microphone off, or **Reset** to go back to the first word.
 
+ByHeart uses your system default microphone. To use another one, pick it at the bottom of the window before you start reading. ByHeart remembers your choice.
+
 ### Present with hidden mode
 
-Click **Hidden mode**. The main window hides, the overlay appears at the top of your screen, and voice tracking turns on if it was off.
+Click **Hidden mode**. The main window hides, the overlay appears at the top of your screen, and voice tracking turns on if it was off. If the microphone fails, the overlay shows a red crossed-out microphone. You can still move through the script with the line shortcuts.
 
 These shortcuts work while any app is in focus:
 
@@ -58,7 +60,7 @@ Test hidden mode with your own meeting app before an important call.
 
 | Problem | Try this |
 |---|---|
-| The script doesn't move | Check that your system allows ByHeart to use the microphone, and that the microphone named at the bottom of the window is the one you want. ByHeart uses your system default. The **Heard** text under the script shows what was recognized. |
+| The script doesn't move | Check that your system allows ByHeart to use the microphone, and that the microphone named at the bottom of the window is the one you want. To pick another one, click **Stop** first. The **Heard** text under the script shows what was recognized. |
 | ByHeart lost your place | In hidden mode, step to the right line with the shortcuts. |
 | Hidden mode says a shortcut is already used | Close the other app that uses it, then try again. |
 
