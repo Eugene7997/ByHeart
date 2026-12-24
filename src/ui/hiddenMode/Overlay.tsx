@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Mic, MicOff, X } from "lucide-react";
 import type {
   HiddenModeShortcuts,
   LineDirection,
   ReadingProgress,
+  VoiceTrackingStatus,
 } from "../../shared/hiddenModeApi";
 import {
   canvasTextMeasurer,
@@ -36,6 +37,25 @@ function useLineWrapWidthAndFont(
   return constraints;
 }
 
+function MicIcon({ voiceTracking }: { voiceTracking: VoiceTrackingStatus }) {
+  const labels: Record<VoiceTrackingStatus, string> = {
+    idle: "Not listening",
+    openingMic: "Opening microphone",
+    listening: "Listening",
+    failed: "Microphone failed",
+  };
+  const Icon = voiceTracking === "failed" ? MicOff : Mic;
+  return (
+    <span
+      className={`overlay-mic ${voiceTracking}`}
+      role="img"
+      aria-label={labels[voiceTracking]}
+    >
+      <Icon size={16} aria-hidden="true" />
+    </span>
+  );
+}
+
 function Overlay() {
   const [paragraphs, setParagraphs] = useState<string[] | null>(null);
   const [progress, setProgress] = useState<ReadingProgress | null>(null);
@@ -57,7 +77,7 @@ function Overlay() {
   function showLineWithoutWaitingForVoiceTracking(firstWordIndex: number) {
     setProgress((p) => ({
       nextWordIndex: firstWordIndex,
-      listening: p?.listening ?? false,
+      voiceTracking: p?.voiceTracking ?? "idle",
     }));
   }
 
@@ -131,15 +151,14 @@ function Overlay() {
           onMouseEnter={() => window.hiddenMode.setOverlayToBeClickThrough(false)}
           onMouseLeave={() => window.hiddenMode.setOverlayToBeClickThrough(true)}
           onClick={() => void window.hiddenMode.exit()}
+          // TODO: Remove this tooltip and the one on overlay-position.
+          // Screen share may show them, as a tooltip is its own window.
           title={`Exit hidden mode${exitHint}`}
           aria-label="Exit hidden mode"
         >
           <X size={16} aria-hidden="true" />
         </button>
-        <span
-          className={`overlay-mic${progress?.listening ? " on" : ""}`}
-          title={progress?.listening ? "Listening" : "Not listening"}
-        />
+        <MicIcon voiceTracking={progress?.voiceTracking ?? "idle"} />
         <span className="overlay-position" title={stepHint}>
           {lines.length > 0 ? `${current + 1}/${lines.length}` : ""}
         </span>

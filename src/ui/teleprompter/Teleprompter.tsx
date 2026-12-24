@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { VoiceTrackingStatus } from "../../shared/hiddenModeApi";
 import type { Script } from "../../shared/scriptApi";
 import { readChosenMicId } from "../voice/chosenMicStorage";
 import { MicStream } from "../voice/micStream";
@@ -12,8 +13,6 @@ import {
 } from "./scriptMatcher";
 import { openSpeechSession } from "../voice/speechSession";
 import "./Teleprompter.css";
-
-type Status = "idle" | "openingMic" | "listening";
 
 const errorMessage = (e: unknown) =>
   e instanceof Error ? e.message : String(e);
@@ -51,7 +50,7 @@ function Teleprompter({
   const [match, setMatch] = useState<WordTracking>(() =>
     initialWordTracking(words),
   );
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<VoiceTrackingStatus>("idle");
   const [recentWords, setRecentWords] = useState("");
   const [error, setError] = useState("");
   const micRef = useRef<MicStream | null>(null);
@@ -69,9 +68,9 @@ function Teleprompter({
   useEffect(() => {
     window.hiddenMode.reportProgressToOverlay({
       nextWordIndex: match.nextWordIndex,
-      listening,
+      voiceTracking: status,
     });
-  }, [match.nextWordIndex, listening]);
+  }, [match.nextWordIndex, status]);
 
   const micInUse = status === "openingMic" || status === "listening";
   useEffect(() => {
@@ -113,7 +112,7 @@ function Teleprompter({
   async function giveUpListening(e: unknown) {
     setError(errorMessage(e));
     await releaseMic();
-    setStatus("idle");
+    setStatus("failed");
   }
 
   async function connectMicToRecognizer(mic: MicStream) {
@@ -134,8 +133,14 @@ function Teleprompter({
     try {
       const mic = await MicStream.start(readChosenMicId());
       micRef.current = mic;
+      mic.onMicLost(() =>
+        giveUpListening(
+          "The microphone was disconnected. Click Start reading to try again.",
+        ),
+      );
       await connectMicToRecognizer(mic);
-      setStatus("listening");
+      const isMicStillOpen = micRef.current === mic;
+      if (isMicStillOpen) setStatus("listening");
     } catch (e) {
       await giveUpListening(e);
     }
@@ -150,14 +155,13 @@ function Teleprompter({
     setError("");
     const result = await window.hiddenMode.enter(script.paragraphs, {
       nextWordIndex: match.nextWordIndex,
-      listening,
+      voiceTracking: status,
     });
     if (result.status === "error") {
       setError(result.message);
       return;
     }
-    const voiceTrackingOff = status === "idle";
-    if (voiceTrackingOff) await turnOnVoiceTracking();
+    if (!micInUse) await turnOnVoiceTracking();
   }
 
   function reset() {

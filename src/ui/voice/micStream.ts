@@ -99,6 +99,13 @@ export class MicStream {
     };
   }
 
+  onMicLost(listener: () => void) {
+    // The browser fires "ended" when the mic is unplugged, not when we stop it.
+    this.media
+      .getAudioTracks()
+      .forEach((track) => track.addEventListener("ended", listener));
+  }
+
   async stop() {
     stopTracks(this.media);
     await this.ctx.close();

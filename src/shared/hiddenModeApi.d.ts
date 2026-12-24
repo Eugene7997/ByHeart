@@ -16,9 +16,15 @@ export type HiddenModeShortcuts = {
   exit: ElectronAccelerator;
 };
 
+export type VoiceTrackingStatus =
+  | "idle"
+  | "openingMic"
+  | "listening"
+  | "failed";
+
 export type ReadingProgress = {
   nextWordIndex: number;
-  listening: boolean;
+  voiceTracking: VoiceTrackingStatus;
 };
 
 export type HiddenModeSession = {
