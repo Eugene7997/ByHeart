@@ -38,3 +38,5 @@ resources/whisper/
 resources/sherpa/
 # eval scores (npm run eval)
 evals/results/
+# vittest coverage
+coverage/
