@@ -1,0 +1,21 @@
+.mic-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 24px 12px;
+
+  svg {
+    flex: none;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.mic-status.notFound,
+.mic-status.failed {
+  color: var(--text-error);
+}
