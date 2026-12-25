@@ -33,27 +33,42 @@ async function createSelectedRecognizer(): Promise<SpeechRecognizer> {
 }
 
 let recognizer: SpeechRecognizer | undefined;
-let recognizerOnceLoaded: Promise<SpeechRecognizer> | undefined;
+let latestRecognizerLoad: Promise<SpeechRecognizer> | undefined;
+let unloadRequest = new AbortController();
 
-async function recognizerWithModelLoaded(): Promise<SpeechRecognizer> {
-  recognizer ??= await createSelectedRecognizer();
+async function recognizerWithModelLoaded(
+  unloadRequested: AbortSignal,
+): Promise<SpeechRecognizer> {
+  if (!recognizer) {
+    const created = await createSelectedRecognizer();
+    unloadRequested.throwIfAborted();
+    recognizer = created;
+  }
   await recognizer.loadModel();
   return recognizer;
 }
 
-function forgetFailedLoadAndRethrow(error: unknown): never {
-  recognizerOnceLoaded = undefined;
-  throw error;
-}
-
 export function loadSelectedRecognizer(): Promise<SpeechRecognizer> {
-  recognizerOnceLoaded ??= recognizerWithModelLoaded().catch(
-    forgetFailedLoadAndRethrow,
+  if (latestRecognizerLoad) {
+    return latestRecognizerLoad;
+  }
+
+  const currentLoad = recognizerWithModelLoaded(unloadRequest.signal).catch(
+    (error) => {
+      const noNewerLoad = latestRecognizerLoad === currentLoad;
+      if (noNewerLoad) {
+        latestRecognizerLoad = undefined;
+      }
+      throw error;
+    },
   );
-  return recognizerOnceLoaded;
+  latestRecognizerLoad = currentLoad;
+  return currentLoad;
 }
 
 export function unloadSelectedRecognizer(): void {
+  unloadRequest.abort(new Error("The model was unloaded while loading."));
+  unloadRequest = new AbortController();
   recognizer?.unloadModel();
-  recognizerOnceLoaded = undefined;
+  latestRecognizerLoad = undefined;
 }

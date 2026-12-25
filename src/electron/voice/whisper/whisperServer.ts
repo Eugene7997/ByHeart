@@ -66,7 +66,8 @@ const sleep = (millisecs: number) =>
   new Promise((r) => setTimeout(r, millisecs));
 
 let serverProcess: ChildProcess | undefined;
-let serverUrlOnceModelLoaded: Promise<string> | undefined;
+let latestServerLaunch: Promise<string> | undefined;
+let serverKillRequest = new AbortController();
 
 function serverArgs(port: number): string[] {
   return [
@@ -152,11 +153,12 @@ function whenServerDies(server: ChildProcess): Promise<Error> {
 function clearCacheIfCurrent(server: ChildProcess): void {
   if (serverProcess !== server) return;
   serverProcess = undefined;
-  serverUrlOnceModelLoaded = undefined;
+  latestServerLaunch = undefined;
 }
 
-async function launchServer(): Promise<string> {
+async function launchServer(serverKillRequested: AbortSignal): Promise<string> {
   const port = await findUnusedPort();
+  serverKillRequested.throwIfAborted();
   const url = `http://${LOCALHOST}:${port}`;
   const executable = findWhisperExecutable("whisper-server");
   const server = spawn(executable, serverArgs(port), {
@@ -173,21 +175,29 @@ async function launchServer(): Promise<string> {
 }
 
 function serverUrl(): Promise<string> {
-  serverUrlOnceModelLoaded ??= launchServer().catch((err) => {
-    serverUrlOnceModelLoaded = undefined;
+  if (latestServerLaunch) return latestServerLaunch;
+
+  const currentLaunch = launchServer(serverKillRequest.signal).catch((err) => {
+    const noNewerLaunch = latestServerLaunch === currentLaunch;
+    if (noNewerLaunch) latestServerLaunch = undefined;
     throw err;
   });
-  return serverUrlOnceModelLoaded;
+  latestServerLaunch = currentLaunch;
+  return currentLaunch;
 }
 
 export async function loadWhisperModel(): Promise<void> {
   await serverUrl();
 }
 
-export function stopWhisperServer(): void {
+export function killWhisperServer(): void {
+  serverKillRequest.abort(
+    new Error("whisper-server was stopped while starting."),
+  );
+  serverKillRequest = new AbortController();
   serverProcess?.kill();
   serverProcess = undefined;
-  serverUrlOnceModelLoaded = undefined;
+  latestServerLaunch = undefined;
 }
 
 type InferenceResponse = { text?: string; error?: string };

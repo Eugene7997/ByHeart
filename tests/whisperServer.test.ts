@@ -51,30 +51,30 @@ function importWhisperServer() {
 
 describe("Whisper server", () => {
   it("leaves no server running when the app quits after the model has loaded", async () => {
-    const { loadWhisperModel, stopWhisperServer } = await importWhisperServer();
+    const { loadWhisperModel, killWhisperServer } = await importWhisperServer();
     await loadWhisperModel();
     const runningBeforeQuit = fakeSystem.runningServers.size;
 
-    stopWhisperServer();
+    killWhisperServer();
 
     expect(runningBeforeQuit).toBe(1);
     expect(fakeSystem.runningServers.size).toBe(0);
   });
 
   it("leaves no server running when the app quits before the server has launched", async () => {
-    const { loadWhisperModel, stopWhisperServer } = await importWhisperServer();
+    const { loadWhisperModel, killWhisperServer } = await importWhisperServer();
     const loading = loadWhisperModel();
 
-    stopWhisperServer();
+    killWhisperServer();
     await Promise.allSettled([loading]);
 
     expect(fakeSystem.runningServers.size).toBe(0);
   });
 
   it("launches one server when asked again after an early stop", async () => {
-    const { loadWhisperModel, stopWhisperServer } = await importWhisperServer();
+    const { loadWhisperModel, killWhisperServer } = await importWhisperServer();
     const olderLoad = loadWhisperModel();
-    stopWhisperServer();
+    killWhisperServer();
 
     const newerLoad = loadWhisperModel();
     await Promise.allSettled([olderLoad, newerLoad]);
@@ -85,11 +85,11 @@ describe("Whisper server", () => {
   });
 
   it("keeps the newer server when an older launch fails late", async () => {
-    const { loadWhisperModel, stopWhisperServer } = await importWhisperServer();
+    const { loadWhisperModel, killWhisperServer } = await importWhisperServer();
     keepNextServerFromResponding();
     const olderLoad = loadWhisperModel();
     await vi.waitFor(() => expect(fakeSystem.spawn).toHaveBeenCalledTimes(1));
-    stopWhisperServer();
+    killWhisperServer();
 
     const newerLoad = loadWhisperModel();
     await Promise.allSettled([olderLoad, newerLoad]);

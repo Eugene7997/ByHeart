@@ -9,7 +9,7 @@ import { encodeWav } from "./wav.js";
 import {
   loadWhisperModel,
   MAX_SECONDS_WHISPER_HEARS,
-  stopWhisperServer,
+  killWhisperServer,
   transcribe,
 } from "./whisperServer.js";
 
@@ -94,6 +94,6 @@ export function createWhisperRecognizer(): SpeechRecognizer {
   return {
     loadModel: loadWhisperModel,
     openSession: openWhisperSession,
-    unloadModel: stopWhisperServer,
+    unloadModel: killWhisperServer,
   };
 }

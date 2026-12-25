@@ -15,7 +15,7 @@ const whisperServer = vi.hoisted(() => ({
 vi.mock("../src/electron/voice/whisper/whisperServer", () => ({
   MAX_SECONDS_WHISPER_HEARS: 5,
   loadWhisperModel: vi.fn(),
-  stopWhisperServer: vi.fn(),
+  killWhisperServer: vi.fn(),
   transcribe: whisperServer.transcribe,
 }));
 
