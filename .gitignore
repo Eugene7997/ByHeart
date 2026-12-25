@@ -40,3 +40,5 @@ resources/sherpa/
 evals/results/
 # vittest coverage
 coverage/
+# vittest browser mode
+.vitest/
