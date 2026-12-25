@@ -67,7 +67,7 @@ const sleep = (millisecs: number) =>
 
 let serverProcess: ChildProcess | undefined;
 let latestServerLaunch: Promise<string> | undefined;
-let stopRequest = new AbortController();
+let serverKillRequest = new AbortController();
 
 function serverArgs(port: number): string[] {
   return [
@@ -156,9 +156,9 @@ function clearCacheIfCurrent(server: ChildProcess): void {
   latestServerLaunch = undefined;
 }
 
-async function launchServer(stopRequested: AbortSignal): Promise<string> {
+async function launchServer(serverKillRequested: AbortSignal): Promise<string> {
   const port = await findUnusedPort();
-  stopRequested.throwIfAborted();
+  serverKillRequested.throwIfAborted();
   const url = `http://${LOCALHOST}:${port}`;
   const executable = findWhisperExecutable("whisper-server");
   const server = spawn(executable, serverArgs(port), {
@@ -177,7 +177,7 @@ async function launchServer(stopRequested: AbortSignal): Promise<string> {
 function serverUrl(): Promise<string> {
   if (latestServerLaunch) return latestServerLaunch;
 
-  const currentLaunch = launchServer(stopRequest.signal).catch((err) => {
+  const currentLaunch = launchServer(serverKillRequest.signal).catch((err) => {
     const noNewerLaunch = latestServerLaunch === currentLaunch;
     if (noNewerLaunch) latestServerLaunch = undefined;
     throw err;
@@ -190,9 +190,11 @@ export async function loadWhisperModel(): Promise<void> {
   await serverUrl();
 }
 
-export function stopWhisperServer(): void {
-  stopRequest.abort(new Error("whisper-server was stopped while starting."));
-  stopRequest = new AbortController();
+export function killWhisperServer(): void {
+  serverKillRequest.abort(
+    new Error("whisper-server was stopped while starting."),
+  );
+  serverKillRequest = new AbortController();
   serverProcess?.kill();
   serverProcess = undefined;
   latestServerLaunch = undefined;

@@ -143,7 +143,7 @@ classDiagram
         <<module>>
         +loadWhisperModel() Promise
         +transcribe(wav16kHzMono, expectedWords) Promise~string~
-        +stopWhisperServer() void
+        +killWhisperServer() void
     }
     class OnlineRecognizer {
         <<library>>
