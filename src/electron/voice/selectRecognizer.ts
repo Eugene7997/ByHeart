@@ -39,8 +39,11 @@ let unloadRequest = new AbortController();
 async function recognizerWithModelLoaded(
   unloadRequested: AbortSignal,
 ): Promise<SpeechRecognizer> {
-  recognizer ??= await createSelectedRecognizer();
-  unloadRequested.throwIfAborted();
+  if (!recognizer) {
+    const created = await createSelectedRecognizer();
+    unloadRequested.throwIfAborted();
+    recognizer = created;
+  }
   await recognizer.loadModel();
   return recognizer;
 }
