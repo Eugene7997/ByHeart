@@ -4,5 +4,9 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tests.tsbuildinfo",
     "types": ["node", "vite/client"]
   },
-  "include": ["tests", "evals"]
+  "include": [
+    "tests",
+    "evals",
+    "src/electron/voice/sherpa/sherpaOnnxNode.d.ts"
+  ]
 }
