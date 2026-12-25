@@ -26,7 +26,7 @@ sequenceDiagram
 
 1. [main.ts:50](../../src/electron/main.ts#L50) Electron ready. App begin here.
 2. [main.ts:51](../../src/electron/main.ts#L51) Load selected model early, so Start reading not slow. For whisper, this launch server. No wait for it.
-3. [whisperServer.ts:89](../../src/electron/voice/whisper/whisperServer.ts#L89) Keep asking until server answer. Give up after 30 s, or right away if server die. Fail? Only log it. Start reading try again.
+3. [whisperServer.ts:90](../../src/electron/voice/whisper/whisperServer.ts#L90) Keep asking until server answer. Give up after 30 s, or right away if server die. Fail? Only log it. Start reading try again.
 4. [main.ts:52](../../src/electron/main.ts#L52) Make main window.
 5. [main.ts:55](../../src/electron/main.ts#L55) Load UI. Dev = Vite server, packaged = built file.
 6. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
