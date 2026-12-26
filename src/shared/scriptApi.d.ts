@@ -20,6 +20,7 @@ export type IngestErrorCode =
   | "UNSUPPORTED_FORMAT"
   | "FILE_TOO_LARGE"
   | "EMPTY_FILE"
+  | "NOT_ENGLISH"
   | "READ_FAILED"
   | "PARSE_FAILED";
 

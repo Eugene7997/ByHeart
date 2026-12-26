@@ -1,4 +1,5 @@
 import type { Script, ScriptFormat } from "../../../shared/scriptApi.js";
+import { isClearlyNotEnglish } from "./isClearlyNotEnglish.js";
 import { normalizeText } from "./normalize.js";
 import { IngestError } from "./types.js";
 
@@ -34,11 +35,20 @@ export function createScript({
     throw new IngestError("EMPTY_FILE", "This file has no text in it.");
   }
 
+  const paragraphs = splitIntoParagraphs(text);
+
+  if (isClearlyNotEnglish(paragraphs)) {
+    throw new IngestError(
+      "NOT_ENGLISH",
+      "ByHeart only follows English scripts for now.",
+    );
+  }
+
   return {
     title,
     format,
     text,
-    paragraphs: splitIntoParagraphs(text),
+    paragraphs,
     wordCount: countWords(text),
   };
 }
