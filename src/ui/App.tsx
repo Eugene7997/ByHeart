@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./App.css";
 import ScriptLoader from "./scripts/ScriptLoader";
 import MicStatus from "./voice/MicStatus";
+import ModelPicker from "./voice/ModelPicker";
 
 function App() {
   const [micInUse, setMicInUse] = useState(false);
@@ -9,7 +10,10 @@ function App() {
   return (
     <main className="main-window">
       <ScriptLoader onMicInUseChange={setMicInUse} />
-      <MicStatus micInUse={micInUse} />
+      <footer className="bottom-bar">
+        <MicStatus micInUse={micInUse} />
+        <ModelPicker micInUse={micInUse} />
+      </footer>
     </main>
   );
 }
