@@ -7,6 +7,8 @@
 // declares its own SPEECH_SAMPLE_RATE. This type stops the two from differing.
 export type SpeechSampleRate = 16000;
 
+export type ModelName = "whisper" | "sherpa";
+
 type Unsubscribe = () => void;
 
 export interface SpeechApi {
