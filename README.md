@@ -53,7 +53,7 @@ Test hidden mode with your own meeting app before an important call.
 
 - **Screen share on macOS:** some newer capture apps may still show the overlay.
 - **Screen share on Linux:** the overlay is not hidden from capture.
-- **Language:** the default speech models are English only.
+- **Language:** English only. ByHeart rejects a script that is mostly in another language, but may miss very short ones.
 - **Numbers:** "100" in a script doesn't match "one hundred" spoken aloud. Write numbers as words.
 
 ### Troubleshooting
