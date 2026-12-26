@@ -5,7 +5,11 @@
   "directories": {
     "output": "dist"
   },
-  "files": ["dist-electron", "dist-react"],
+  "files": [
+    "dist-electron",
+    "dist-react",
+    "!node_modules/eld/src/ngrams/{small,medium,large}.js"
+  ],
   "extraResources": [{ "from": "resources/whisper", "to": "whisper" }],
   "icon": "./icon.png",
   "win": {
