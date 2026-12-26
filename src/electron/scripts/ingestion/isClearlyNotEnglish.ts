@@ -1,8 +1,8 @@
 import { eld } from "eld/extrasmall";
 
 function splitIntoDetectableChunks(paragraph: string): string[] {
-  // eld only reads the first 1,000 characters of each text it is given.
-  const maxChunkLength = 1000;
+  // eld stops reading each text after about 350 bytes.
+  const maxChunkLength = 350;
   const chunks: string[] = [];
 
   for (let start = 0; start < paragraph.length; start += maxChunkLength) {
