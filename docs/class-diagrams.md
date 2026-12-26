@@ -315,6 +315,10 @@ classDiagram
         +splitIntoParagraphs(normalizedText) string[]
         +countWords(text) number
     }
+    class isClearlyNotEnglish {
+        <<module>>
+        +isClearlyNotEnglish(paragraphs) boolean
+    }
     class normalize {
         <<module>>
         +normalizeText(rawText) string
@@ -345,6 +349,7 @@ classDiagram
     ScriptParser <|.. txtParser
     ingestion ..> scriptBuilder
     scriptBuilder ..> normalize
+    scriptBuilder ..> isClearlyNotEnglish
     scriptBuilder ..> Script : creates
     ingestion ..> IngestResult : returns
     IngestResult *-- Script : when ok

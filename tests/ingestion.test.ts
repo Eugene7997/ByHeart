@@ -112,7 +112,14 @@ describe("Ingestion errors", () => {
     expect(result).toMatchObject({ status: "error", code: "READ_FAILED" });
   });
 
-  it.todo("rejects a script that is not in English");
+  // Not in scriptLanguage.test.ts because this checks that ingestFile returns
+  // the error. scriptLanuage.test.ts checks which languages are rejected instead.
+  it("rejects a script that is not in English", async () => {
+    const result = await writeAndIngestFile(
+      "speech.txt",
+      "Bonjour à tous. Aujourd'hui je voudrais vous parler de notre produit.",
+    );
 
-  it.todo("accepts an English script with a few foreign words, like café");
+    expect(result).toMatchObject({ status: "error", code: "NOT_ENGLISH" });
+  });
 });
