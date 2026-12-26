@@ -12,6 +12,7 @@ export type ModelName = "whisper" | "sherpa";
 type Unsubscribe = () => void;
 
 export interface SpeechApi {
+  loadModel(name: ModelName): Promise<void>;
   openSession(): Promise<void>;
   acceptAudio(mono16kHzSamples: Float32Array): void;
   acceptHint(wordsAlreadyRead: string): void;
