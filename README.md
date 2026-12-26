@@ -91,14 +91,7 @@ On macOS, while this repo is private, it also needs the [GitHub CLI](https://cli
 | `whisper` (default) | whisper.cpp, as a local server | `npm run setup:whisper` |
 | `sherpa` | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), streaming | `npm run setup:sherpa` |
 
-Pick one when you start the app:
-
-```sh
-npm run dev:whisper
-npm run dev:sherpa
-```
-
-These set `BYHEART_RECOGNIZER`. Plain `npm run dev` uses whisper unless you set it yourself.
+Pick one at the bottom right of the main window. ByHeart remembers the choice.
 
 To try another whisper model, run `npm run setup:whisper -- small.en`. ByHeart always prefers `ggml-base.en-q5_1.bin`, so move that file out of `resources/whisper/models/` first. Keep only the model you want in that folder.
 
@@ -107,8 +100,6 @@ To try another whisper model, run `npm run setup:whisper -- small.en`. ByHeart a
 | Command | What it does |
 |---|---|
 | `npm run dev` | Runs Vite and Electron together |
-| `npm run dev:whisper` | Same, with the whisper model |
-| `npm run dev:sherpa` | Same, with the sherpa model |
 | `npm run lint` | Runs ESLint |
 | `npm run build` | Type checks and builds the UI |
 | `npm run transpile:electron` | Type checks and compiles the main process |
