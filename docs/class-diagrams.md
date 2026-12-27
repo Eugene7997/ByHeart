@@ -129,10 +129,19 @@ classDiagram
     }
     class SherpaRecognizer {
         <<object>>
-        -sherpaModel OnlineRecognizer
+        -sherpaProcess UtilityProcess
     }
     class SherpaSession {
         <<object>>
+    }
+    class sherpaProcess {
+        <<module>>
+        -answerMessagesFromMainProcess(modelDir) void
+    }
+    class sherpaModel {
+        <<module>>
+        +loadSherpaModel(dir) OnlineRecognizer
+        +openSherpaSession(sherpaModel, recentWordsReceiver) SpeechSession
     }
     class RollingSampleBuffer {
         +append(chunk) void
@@ -170,8 +179,10 @@ classDiagram
     WhisperSession *-- RollingSampleBuffer
     WhisperSession ..> wav
     WhisperSession ..> whisperServer : transcribe
-    SherpaRecognizer --> OnlineRecognizer
-    SherpaSession --> OnlineRecognizer
+    SherpaRecognizer --> sherpaProcess : launch, kill
+    SherpaSession ..> sherpaProcess : messages
+    sherpaProcess ..> sherpaModel : load, open session
+    sherpaModel ..> OnlineRecognizer
 ```
 
 | Box | File |
@@ -180,7 +191,9 @@ classDiagram
 | speechSessionIpc | [speechSessionIpc.ts](../src/electron/voice/speechSessionIpc.ts) |
 | selectRecognizer | [selectRecognizer.ts](../src/electron/voice/selectRecognizer.ts) |
 | WhisperRecognizer, WhisperSession | [whisperRecognizer.ts](../src/electron/voice/whisper/whisperRecognizer.ts), `createWhisperRecognizer` and `openWhisperSession` |
-| SherpaRecognizer, SherpaSession | [sherpaRecognizer.ts](../src/electron/voice/sherpa/sherpaRecognizer.ts), `createSherpaRecognizer` and `openSherpaSession` |
+| SherpaRecognizer, SherpaSession | [sherpaRecognizer.ts](../src/electron/voice/sherpa/sherpaRecognizer.ts), `createSherpaRecognizer` and `openSessionInSherpaProcess` |
+| sherpaProcess | [sherpaProcess.ts](../src/electron/voice/sherpa/sherpaProcess.ts), runs in its own process |
+| sherpaModel | [sherpaModel.ts](../src/electron/voice/sherpa/sherpaModel.ts), runs in the sherpa process |
 | RollingSampleBuffer | [rollingSampleBuffer.ts](../src/electron/voice/whisper/rollingSampleBuffer.ts) |
 | wav | [wav.ts](../src/electron/voice/whisper/wav.ts) |
 | whisperServer | [whisperServer.ts](../src/electron/voice/whisper/whisperServer.ts) |
