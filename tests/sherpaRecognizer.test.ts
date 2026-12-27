@@ -1,8 +1,9 @@
 import { EventEmitter } from "node:events";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSherpaRecognizer } from "../src/electron/voice/sherpa/sherpaRecognizer";
 
 class FakeSherpaProcess extends EventEmitter {
+  stderr = new EventEmitter();
   postMessage = vi.fn();
   kill = vi.fn(() => this.emit("exit", 0));
 }
@@ -22,6 +23,10 @@ vi.mock("electron", () => ({
 
 beforeEach(() => {
   launched.processes = [];
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const newestProcess = () => launched.processes.at(-1) as FakeSherpaProcess;
@@ -72,6 +77,55 @@ describe("Sherpa process", () => {
 
     await expect(loading).rejects.toThrow("Sherpa stopped");
     expect(newestProcess().kill).toHaveBeenCalled();
+  });
+
+  it("gives up when the model takes too long to load, then can try again", async () => {
+    vi.useFakeTimers();
+    const recognizer = createSherpaRecognizer();
+    const stuckLoad = recognizer.loadModel();
+    const stuckProcess = newestProcess();
+    const expectTimeout = expect(stuckLoad).rejects.toThrow(
+      "Sherpa did not load its model in time.",
+    );
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    await expectTimeout;
+    expect(stuckProcess.kill).toHaveBeenCalled();
+    void recognizer.loadModel().catch(() => {});
+    expect(launched.processes).toHaveLength(2);
+    recognizer.unloadModel();
+  });
+
+  it("does not time out after the model loads", async () => {
+    vi.useFakeTimers();
+    await loadSherpaRecognizer();
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(newestProcess().kill).not.toHaveBeenCalled();
+  });
+
+  it("says why it crashed while loading", async () => {
+    const loading = createSherpaRecognizer().loadModel();
+
+    newestProcess().stderr.emit("data", Buffer.from("bad model file"));
+    newestProcess().emit("exit", 3);
+
+    await expect(loading).rejects.toThrow("Exit code 3. bad model file");
+  });
+
+  it("says why it crashed while listening", async () => {
+    const recognizer = await loadSherpaRecognizer();
+    const receiver = createReceiver();
+    recognizer.openSession(receiver);
+
+    newestProcess().stderr.emit("data", Buffer.from("out of memory"));
+    newestProcess().emit("exit", 3);
+
+    expect(receiver.onError.mock.calls[0][0].message).toContain(
+      "Exit code 3. out of memory",
+    );
   });
 
   it("does not open a session after the model unloads", async () => {

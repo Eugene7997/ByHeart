@@ -19,12 +19,36 @@ function launchSherpaProcess(): UtilityProcess {
   return utilityProcess.fork(
     path.join(import.meta.dirname, "sherpaProcess.js"),
     [sherpaModelDir()],
-    { serviceName: "ByHeart Sherpa" },
+    {
+      serviceName: "ByHeart Sherpa",
+      stdio: ["ignore", "ignore", "pipe"],
+    },
   );
 }
 
-function waitUntilModelLoaded(sherpaProcess: UtilityProcess): Promise<void> {
-  return new Promise((resolve, reject) => {
+type DescribeExit = (exitCode: number) => string;
+
+function keepExitDetails(sherpaProcess: UtilityProcess): DescribeExit {
+  const maxStderrChars = 2000;
+  let stderrTail = "";
+  sherpaProcess.stderr?.on("data", (chunk: Buffer) => {
+    stderrTail = (stderrTail + chunk.toString()).slice(-maxStderrChars);
+  });
+  return (exitCode) => `Exit code ${exitCode}. ${stderrTail}`.trim();
+}
+
+function waitUntilModelLoaded(
+  sherpaProcess: UtilityProcess,
+  describeExit: DescribeExit,
+): Promise<void> {
+  const loadTimeoutMs = 30_000;
+  let loadTimeout: NodeJS.Timeout | undefined;
+
+  return new Promise<void>((resolve, reject) => {
+    loadTimeout = setTimeout(
+      () => reject(new Error("Sherpa did not load its model in time.")),
+      loadTimeoutMs,
+    );
     sherpaProcess.on("message", (message: MessageFromSherpa) => {
       if (message.type === "modelLoaded") {
         resolve();
@@ -33,14 +57,19 @@ function waitUntilModelLoaded(sherpaProcess: UtilityProcess): Promise<void> {
         reject(new Error(message.message));
       }
     });
-    sherpaProcess.once("exit", () =>
-      reject(new Error("Sherpa stopped before its model loaded.")),
+    sherpaProcess.once("exit", (exitCode) =>
+      reject(
+        new Error(
+          `Sherpa stopped before its model loaded. ${describeExit(exitCode)}`,
+        ),
+      ),
     );
-  });
+  }).finally(() => clearTimeout(loadTimeout));
 }
 
 function openSessionInSherpaProcess(
   sherpaProcess: UtilityProcess,
+  describeExit: DescribeExit,
   sessionId: number,
   { onRecentWords, onError }: RecentWordsReceiver,
 ): SpeechSession {
@@ -57,8 +86,12 @@ function openSessionInSherpaProcess(
     }
   }
 
-  function reportUnexpectedExit(): void {
-    onError(new Error("Sherpa stopped unexpectedly. Try again."));
+  function reportUnexpectedExit(exitCode: number): void {
+    onError(
+      new Error(
+        `Sherpa stopped unexpectedly. Try again. ${describeExit(exitCode)}`,
+      ),
+    );
   }
 
   sherpaProcess.on("message", handleMessage);
@@ -84,13 +117,19 @@ function openSessionInSherpaProcess(
 
 export function createSherpaRecognizer(): SpeechRecognizer {
   let sherpaProcess: UtilityProcess | undefined;
+  let describeExit: DescribeExit | undefined;
   let modelLoad: Promise<void> | undefined;
   let lastSessionId = 0;
 
+  function forgetSherpaProcess(): void {
+    sherpaProcess = undefined;
+    describeExit = undefined;
+    modelLoad = undefined;
+  }
+
   function killSherpaProcess(): void {
     sherpaProcess?.kill();
-    sherpaProcess = undefined;
-    modelLoad = undefined;
+    forgetSherpaProcess();
   }
 
   function loadModel(): Promise<void> {
@@ -98,29 +137,33 @@ export function createSherpaRecognizer(): SpeechRecognizer {
 
     const launched = launchSherpaProcess();
     sherpaProcess = launched;
+    describeExit = keepExitDetails(launched);
     launched.once("exit", () => {
       if (sherpaProcess === launched) {
-        killSherpaProcess();
+        forgetSherpaProcess();
       }
     });
-    modelLoad = waitUntilModelLoaded(launched).catch((error) => {
-      if (sherpaProcess === launched) {
-        killSherpaProcess();
-      }
-      throw error;
-    });
+    modelLoad = waitUntilModelLoaded(launched, describeExit).catch(
+      (error) => {
+        if (sherpaProcess === launched) {
+          killSherpaProcess();
+        }
+        throw error;
+      },
+    );
     return modelLoad;
   }
 
   return {
     loadModel,
     openSession(recentWordsReceiver) {
-      if (!sherpaProcess) {
+      if (!sherpaProcess || !describeExit) {
         throw new Error("The sherpa model is not loaded yet.");
       }
       lastSessionId++;
       return openSessionInSherpaProcess(
         sherpaProcess,
+        describeExit,
         lastSessionId,
         recentWordsReceiver,
       );

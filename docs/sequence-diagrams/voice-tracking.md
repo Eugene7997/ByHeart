@@ -56,7 +56,7 @@ sequenceDiagram
 ## What each model do with sound
 
 - Whisper cannot stream. [whisperRecognizer.ts:50](../../src/electron/voice/whisper/whisperRecognizer.ts#L50) Keep newest 3 seconds. [whisperRecognizer.ts:59](../../src/electron/voice/whisper/whisperRecognizer.ts#L59) Not silent? Send it to whisper server again and again.
-- Sherpa can stream. [sherpaModel.ts:51](../../src/electron/voice/sherpa/sherpaModel.ts#L51) Decode right away, text grow word by word. Happen in sherpa process, [sherpaRecognizer.ts:67](../../src/electron/voice/sherpa/sherpaRecognizer.ts#L67) only pass sound there.
+- Sherpa can stream. [sherpaModel.ts:51](../../src/electron/voice/sherpa/sherpaModel.ts#L51) Decode right away, text grow word by word. Happen in sherpa process, [sherpaRecognizer.ts:104](../../src/electron/voice/sherpa/sherpaRecognizer.ts#L104) only pass sound there.
 
 ## Add new model
 
