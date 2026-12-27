@@ -50,3 +50,31 @@
     }
   }
 }
+
+.bottom-bar {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 24px 12px;
+
+  select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    text-overflow: ellipsis;
+    border: 1px solid;
+    border-color: var(--bevel-raised);
+    color: var(--text-h);
+    background: var(--bg-sunken);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--text);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}

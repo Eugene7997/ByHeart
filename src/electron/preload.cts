@@ -27,6 +27,7 @@ function subscribe<T>(channel: IpcChannel, listener: (value: T) => void) {
 }
 
 const speech: SpeechApi = {
+  loadModel: (name) => invoke("speech.loadModel", name),
   openSession: () => invoke("speech.openSession"),
   acceptAudio: (samples) => void invoke("speech.acceptAudio", samples),
   acceptHint: (wordsAlreadyRead) =>

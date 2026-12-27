@@ -40,11 +40,11 @@ sequenceDiagram
 1. [Teleprompter.tsx:183](../../src/ui/teleprompter/Teleprompter.tsx#L183) Reader click button.
 2. [Teleprompter.tsx:134](../../src/ui/teleprompter/Teleprompter.tsx#L134) Ask for chosen mic, or default if none chosen or it is unplugged. Not allowed? Show error, stop.
 3. [speechSession.ts:8](../../src/ui/voice/speechSession.ts#L8) Wait until model loaded. Load fail? Show error, mic off.
-4. [speechSessionIpc.ts:36](../../src/electron/voice/speechSessionIpc.ts#L36) Get model, then open session. Main not know which model. Only [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts) know.
+4. [speechSessionIpc.ts:41](../../src/electron/voice/speechSessionIpc.ts#L41) Get model, then open session. Main not know which model. Only [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts) know.
 5. [micStream.ts:90](../../src/ui/voice/micStream.ts#L90) Sound keep coming in, silence too.
 6. [speechSession.ts:13](../../src/ui/voice/speechSession.ts#L13) Pass it on.
-7. [speechSessionIpc.ts:48](../../src/electron/voice/speechSessionIpc.ts#L48) Model decide what to do with it. See below.
-8. [speechSessionIpc.ts:14](../../src/electron/voice/speechSessionIpc.ts#L14) Only newest words. Can repeat old words.
+7. [speechSessionIpc.ts:53](../../src/electron/voice/speechSessionIpc.ts#L53) Model decide what to do with it. See below.
+8. [speechSessionIpc.ts:15](../../src/electron/voice/speechSessionIpc.ts#L15) Only newest words. Can repeat old words.
 9. Same line. Send to main window.
 10. [Teleprompter.tsx:109](../../src/ui/teleprompter/Teleprompter.tsx#L109) Find heard words in script, move position. No match? Stay.
 11. [Teleprompter.tsx:69](../../src/ui/teleprompter/Teleprompter.tsx#L69) Tell main new position. Not in hidden mode? Main ignore it.
@@ -62,7 +62,7 @@ sequenceDiagram
 
 1. Make folder in `src/electron/voice/`. Implement `SpeechRecognizer` from [speechRecognizer.ts](../../src/electron/voice/speechRecognizer.ts). Last word in `onRecentWords` can be half heard, matcher handle it.
 2. Add one line to `lazilyImportedRecognizers` in [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts).
-3. Run with `BYHEART_RECOGNIZER=<name>`.
+3. Add name to `ModelName` in [speechApi.d.ts](../../src/shared/speechApi.d.ts) and label to `MODEL_LABELS` in [ModelPicker.tsx](../../src/ui/voice/ModelPicker.tsx). Then pick it in the app.
 4. Want it in installer? Add model files to `extraResources` in `electron-builder.json`.
 
 ## Notes

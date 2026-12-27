@@ -6,10 +6,7 @@ import {
   preloadFor,
 } from "./platform/uiWindow.js";
 import { registerScriptIpc } from "./scripts/scriptIpc.js";
-import {
-  loadSelectedRecognizer,
-  unloadSelectedRecognizer,
-} from "./voice/selectRecognizer.js";
+import { unloadSelectedRecognizer } from "./voice/selectRecognizer.js";
 import { registerSpeechSessionIpc } from "./voice/speechSessionIpc.js";
 
 let mainWindow: BrowserWindow | null = null;
@@ -48,7 +45,6 @@ app.on("will-quit", () => {
 });
 
 app.on("ready", () => {
-  loadSelectedRecognizer().catch((err) => console.error(err));
   mainWindow = createMainWindow();
   mainWindow.on("closed", quitEvenIfOverlayIsOpen);
   preventDroppedFilesFromReplacingUi(mainWindow);

@@ -1,7 +1,7 @@
 import type { WebContents } from "electron";
 import type { IpcChannel } from "../../shared/ipcChannel.js";
 import { handleFromOurOwnUiOnly } from "../platform/ipcSecurity.js";
-import { loadSelectedRecognizer } from "./selectRecognizer.js";
+import { loadSelectedRecognizer, selectModel } from "./selectRecognizer.js";
 import type { RecentWordsReceiver, SpeechSession } from "./speechRecognizer.js";
 
 function passRecentWordsTo(mainWindow: WebContents): RecentWordsReceiver {
@@ -29,6 +29,11 @@ export function registerSpeechSessionIpc(): void {
     speechSession?.closeAndSendNoMoreWords();
     speechSession = undefined;
   }
+
+  handleFromOurOwnUiOnly("speech.loadModel", async (_event, name) => {
+    selectModel(name);
+    await loadSelectedRecognizer();
+  });
 
   handleFromOurOwnUiOnly(
     "speech.openSession",

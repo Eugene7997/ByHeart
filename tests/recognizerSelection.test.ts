@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fakeRecognizers = vi.hoisted(() => {
   function createFakeRecognizer() {
@@ -32,12 +32,7 @@ vi.mock("../src/electron/voice/sherpa/sherpaRecognizer", () => ({
 beforeEach(() => {
   fakeRecognizers.whisper = fakeRecognizers.createFakeRecognizer();
   fakeRecognizers.sherpa = fakeRecognizers.createFakeRecognizer();
-  vi.stubEnv("BYHEART_RECOGNIZER", undefined);
   vi.resetModules();
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
 });
 
 function importRecognizerSelection() {
@@ -45,11 +40,19 @@ function importRecognizerSelection() {
 }
 
 function makeNextWhisperLoadHang() {
+  let resolveLoad!: () => void;
   let rejectLoad!: (error: Error) => void;
   fakeRecognizers.whisper.loadModel.mockImplementationOnce(
-    () => new Promise<void>((_resolve, reject) => (rejectLoad = reject)),
+    () =>
+      new Promise<void>((resolve, reject) => {
+        resolveLoad = resolve;
+        rejectLoad = reject;
+      }),
   );
-  return { failLoad: (error: Error) => rejectLoad(error) };
+  return {
+    finishLoad: () => resolveLoad(),
+    failLoad: (error: Error) => rejectLoad(error),
+  };
 }
 
 async function waitForWhisperLoads(count: number) {
@@ -59,7 +62,7 @@ async function waitForWhisperLoads(count: number) {
 }
 
 describe("Recognizer selection", () => {
-  it("uses whisper when no recognizer is set", async () => {
+  it("uses whisper when no model is selected", async () => {
     const { loadSelectedRecognizer } = await importRecognizerSelection();
 
     const recognizer = await loadSelectedRecognizer();
@@ -69,9 +72,10 @@ describe("Recognizer selection", () => {
     expect(fakeRecognizers.sherpa.modelLoaded).toBe(false);
   });
 
-  it("uses the recognizer set in BYHEART_RECOGNIZER", async () => {
-    vi.stubEnv("BYHEART_RECOGNIZER", "sherpa");
-    const { loadSelectedRecognizer } = await importRecognizerSelection();
+  it("uses the selected model", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    selectModel("sherpa");
 
     const recognizer = await loadSelectedRecognizer();
 
@@ -80,19 +84,80 @@ describe("Recognizer selection", () => {
     expect(fakeRecognizers.whisper.modelLoaded).toBe(false);
   });
 
-  it.each(["wisper", "toString"])(
+  it.each(["wisper", "toString", undefined])(
     "rejects the unknown name %s and lists the valid names",
     async (unknownName) => {
-      vi.stubEnv("BYHEART_RECOGNIZER", unknownName);
-      const { loadSelectedRecognizer } = await importRecognizerSelection();
+      const { selectModel } = await importRecognizerSelection();
 
-      const loading = loadSelectedRecognizer();
-
-      await expect(loading).rejects.toThrow(
-        `Unknown recognizer "${unknownName}". Use one of: whisper, sherpa.`,
+      expect(() => selectModel(unknownName)).toThrow(
+        `Unknown model "${unknownName}". Use one of: whisper, sherpa.`,
       );
     },
   );
+
+  it("keeps the model loaded when an unknown name is selected", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    await loadSelectedRecognizer();
+
+    expect(() => selectModel("wisper")).toThrow("Unknown model");
+
+    expect(fakeRecognizers.whisper.unloadModel).not.toHaveBeenCalled();
+  });
+
+  it("unloads the old model when another is selected", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    await loadSelectedRecognizer();
+
+    selectModel("sherpa");
+    const recognizer = await loadSelectedRecognizer();
+
+    expect(recognizer).toBe(fakeRecognizers.sherpa);
+    expect(fakeRecognizers.whisper.modelLoaded).toBe(false);
+    expect(fakeRecognizers.sherpa.modelLoaded).toBe(true);
+  });
+
+  it("keeps the model loaded when it is selected again", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    await loadSelectedRecognizer();
+
+    selectModel("whisper");
+    await loadSelectedRecognizer();
+
+    expect(fakeRecognizers.whisper.unloadModel).not.toHaveBeenCalled();
+    expect(fakeRecognizers.whisper.loadModel).toHaveBeenCalledTimes(1);
+  });
+
+  it("switches models while the old one is still loading", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    const hangingLoad = makeNextWhisperLoadHang();
+    const whisperLoad = loadSelectedRecognizer();
+    await waitForWhisperLoads(1);
+
+    selectModel("sherpa");
+    const recognizer = await loadSelectedRecognizer();
+    hangingLoad.failLoad(new Error("whisper-server was killed"));
+
+    expect(recognizer).toBe(fakeRecognizers.sherpa);
+    await expect(whisperLoad).rejects.toThrow("whisper-server was killed");
+    expect(fakeRecognizers.whisper.unloadModel).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not give out the old model when its load finishes after a switch", async () => {
+    const { loadSelectedRecognizer, selectModel } =
+      await importRecognizerSelection();
+    const hangingLoad = makeNextWhisperLoadHang();
+    const whisperLoad = loadSelectedRecognizer();
+    await waitForWhisperLoads(1);
+
+    selectModel("sherpa");
+    hangingLoad.finishLoad();
+
+    await expect(whisperLoad).rejects.toThrow("unloaded while loading");
+  });
 
   it("loads the model only once when asked twice", async () => {
     const { loadSelectedRecognizer } = await importRecognizerSelection();

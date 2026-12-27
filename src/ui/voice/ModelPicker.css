@@ -1,0 +1,10 @@
+.model-picker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .error {
+    color: var(--text-error);
+  }
+}

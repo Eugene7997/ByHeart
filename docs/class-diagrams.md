@@ -23,6 +23,7 @@ flowchart TB
         App --> MicStatus[MicStatus.tsx] --> detectMic[detectMic.ts]
         MicStatus --> MicPicker[MicPicker.tsx] --> chosenMicStorage[chosenMicStorage.ts]
         Teleprompter --> chosenMicStorage
+        App --> ModelPicker[ModelPicker.tsx] --> chosenModelStorage[chosenModelStorage.ts]
         mainTsx --> Overlay[Overlay.tsx]
         Teleprompter --> scriptMatcher[scriptMatcher.ts]
         Teleprompter --> micStream[micStream.ts]
@@ -40,7 +41,7 @@ flowchart TB
         mainTs[main.ts] --> scriptIpc[scriptIpc.ts]
         mainTs --> speechSessionIpc[speechSessionIpc.ts]
         mainTs --> hiddenMode[hiddenMode.ts]
-        mainTs --> selectRecognizer[selectRecognizer.ts]
+        mainTs -- "unload on quit" --> selectRecognizer[selectRecognizer.ts]
         scriptIpc --> ingestion[ingestion/]
         speechSessionIpc --> selectRecognizer
         selectRecognizer -.-> whisper[whisper/]
@@ -50,6 +51,7 @@ flowchart TB
     ScriptLoader -. "window.scripts" .-> preload
     Teleprompter -. "window.speech, window.hiddenMode" .-> preload
     speechSession -. "window.speech" .-> preload
+    ModelPicker -. "window.speech" .-> preload
     Overlay -. "window.hiddenMode" .-> preload
     preload -. "scripts.*" .-> scriptIpc
     preload -. "speech.*" .-> speechSessionIpc
@@ -114,6 +116,7 @@ classDiagram
         <<module>>
         -recognizer SpeechRecognizer
         +loadSelectedRecognizer() Promise~SpeechRecognizer~
+        +selectModel(name) void
         +unloadSelectedRecognizer() void
     }
     class WhisperRecognizer {
@@ -183,7 +186,7 @@ classDiagram
 | whisperServer | [whisperServer.ts](../src/electron/voice/whisper/whisperServer.ts) |
 | OnlineRecognizer | sherpa-onnx-node, types in [sherpaOnnxNode.d.ts](../src/electron/voice/sherpa/sherpaOnnxNode.d.ts) |
 
-Only `selectRecognizer` know whisper and sherpa exist. Rest see only the interfaces.
+In main process, only `selectRecognizer` know whisper and sherpa exist. Rest see only the interfaces.
 
 ## Voice tracking, main window
 
@@ -234,6 +237,7 @@ classDiagram
     }
     class SpeechApi {
         <<interface>>
+        +loadModel(name) Promise
         +openSession() Promise
         +acceptAudio(mono16kHzSamples) void
         +acceptHint(wordsAlreadyRead) void
