@@ -39,6 +39,7 @@ export function registerSpeechSessionIpc(): void {
     "speech.openSession",
     async ({ sender: mainWindow }) => {
       const recognizer = await loadSelectedRecognizer();
+      await recognizer.loadModel();
       closeSpeechSession();
       recentWordsReceiver = passRecentWordsTo(mainWindow);
       speechSession = recognizer.openSession(recentWordsReceiver);

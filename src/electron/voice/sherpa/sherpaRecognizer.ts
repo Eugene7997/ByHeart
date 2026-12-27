@@ -1,13 +1,12 @@
-import { app } from "electron";
-import { existsSync } from "fs";
+import { app, utilityProcess, type UtilityProcess } from "electron";
+import process from "node:process";
 import path from "path";
-import sherpaOnnx, { type OnlineRecognizer } from "sherpa-onnx-node";
-import {
-  SPEECH_SAMPLE_RATE,
-  type RecentWordsReceiver,
-  type SpeechSession,
-  type SpeechRecognizer,
+import type {
+  RecentWordsReceiver,
+  SpeechRecognizer,
+  SpeechSession,
 } from "../speechRecognizer.js";
+import type { MessageFromSherpa, MessageToSherpa } from "./sherpaProcess.js";
 
 function sherpaModelDir(): string {
   const resources = app.isPackaged
@@ -16,87 +15,116 @@ function sherpaModelDir(): string {
   return path.join(resources, "sherpa", "model");
 }
 
-function loadSherpaModel(): OnlineRecognizer {
-  const dir = sherpaModelDir();
-  if (!existsSync(dir)) {
-    throw new Error(
-      `No sherpa model found in ${dir}. Run "npm run setup:sherpa".`,
+function launchSherpaProcess(): UtilityProcess {
+  return utilityProcess.fork(
+    path.join(import.meta.dirname, "sherpaProcess.js"),
+    [sherpaModelDir()],
+    { serviceName: "ByHeart Sherpa" },
+  );
+}
+
+function waitUntilModelLoaded(sherpaProcess: UtilityProcess): Promise<void> {
+  return new Promise((resolve, reject) => {
+    sherpaProcess.on("message", (message: MessageFromSherpa) => {
+      if (message.type === "modelLoaded") {
+        resolve();
+      }
+      if (message.type === "modelLoadFailed") {
+        reject(new Error(message.message));
+      }
+    });
+    sherpaProcess.once("exit", () =>
+      reject(new Error("Sherpa stopped before its model loaded.")),
     );
-  }
-  return new sherpaOnnx.OnlineRecognizer({
-    featConfig: { sampleRate: SPEECH_SAMPLE_RATE, featureDim: 80 },
-    modelConfig: {
-      transducer: {
-        encoder: path.join(dir, "encoder.int8.onnx"),
-        decoder: path.join(dir, "decoder.int8.onnx"),
-        joiner: path.join(dir, "joiner.int8.onnx"),
-      },
-      tokens: path.join(dir, "tokens.txt"),
-      numThreads: 2,
-      provider: "cpu",
-    },
-    enableEndpoint: true,
   });
 }
 
-// Sherpa repeats the whole utterance in every result, however long it gets.
-function keepLastWords(utterance: string): string {
-  const wordsSpokenInAFewSeconds = 10;
-  return utterance
-    .trim()
-    .split(/\s+/)
-    .slice(-wordsSpokenInAFewSeconds)
-    .join(" ");
-}
-
-function openSherpaSession(
-  sherpaModel: OnlineRecognizer,
-  { onRecentWords }: RecentWordsReceiver,
+function openSessionInSherpaProcess(
+  sherpaProcess: UtilityProcess,
+  sessionId: number,
+  { onRecentWords, onError }: RecentWordsReceiver,
 ): SpeechSession {
-  const stream = sherpaModel.createStream();
-  let lastUtterance = "";
+  const send = (message: MessageToSherpa) => sherpaProcess.postMessage(message);
   let closed = false;
+
+  // Words from the last session can still arrive after a new one opens.
+  function handleMessage(message: MessageFromSherpa): void {
+    if (message.type === "recentWords" && message.sessionId === sessionId) {
+      onRecentWords(message.recentWords);
+    }
+    if (message.type === "sessionFailed" && message.sessionId === sessionId) {
+      onError(new Error(message.message));
+    }
+  }
+
+  function reportUnexpectedExit(): void {
+    onError(new Error("Sherpa stopped unexpectedly. Try again."));
+  }
+
+  sherpaProcess.on("message", handleMessage);
+  sherpaProcess.once("exit", reportUnexpectedExit);
+  send({ type: "openSession", sessionId });
 
   return {
     acceptAudio(samples) {
-      if (closed) return;
-      stream.acceptWaveform({ samples, sampleRate: SPEECH_SAMPLE_RATE });
-      while (sherpaModel.isReady(stream)) {
-        sherpaModel.decode(stream);
-      }
-
-      const utterance = sherpaModel.getResult(stream).text;
-      const heardSomethingNew = utterance !== "" && utterance !== lastUtterance;
-      lastUtterance = utterance;
-      if (heardSomethingNew) {
-        onRecentWords(keepLastWords(utterance));
-      }
-      if (sherpaModel.isEndpoint(stream)) {
-        sherpaModel.reset(stream);
+      if (!closed) {
+        send({ type: "acceptAudio", samples });
       }
     },
     acceptHint() {},
     closeAndSendNoMoreWords() {
+      if (closed) return;
       closed = true;
+      sherpaProcess.off("message", handleMessage);
+      sherpaProcess.off("exit", reportUnexpectedExit);
+      send({ type: "closeSession" });
     },
   };
 }
 
 export function createSherpaRecognizer(): SpeechRecognizer {
-  let sherpaModel: OnlineRecognizer | undefined;
+  let sherpaProcess: UtilityProcess | undefined;
+  let modelLoad: Promise<void> | undefined;
+  let lastSessionId = 0;
+
+  function killSherpaProcess(): void {
+    sherpaProcess?.kill();
+    sherpaProcess = undefined;
+    modelLoad = undefined;
+  }
+
+  function loadModel(): Promise<void> {
+    if (modelLoad) return modelLoad;
+
+    const launched = launchSherpaProcess();
+    sherpaProcess = launched;
+    launched.once("exit", () => {
+      if (sherpaProcess === launched) {
+        killSherpaProcess();
+      }
+    });
+    modelLoad = waitUntilModelLoaded(launched).catch((error) => {
+      if (sherpaProcess === launched) {
+        killSherpaProcess();
+      }
+      throw error;
+    });
+    return modelLoad;
+  }
 
   return {
-    async loadModel() {
-      sherpaModel ??= loadSherpaModel();
-    },
+    loadModel,
     openSession(recentWordsReceiver) {
-      if (!sherpaModel) {
+      if (!sherpaProcess) {
         throw new Error("The sherpa model is not loaded yet.");
       }
-      return openSherpaSession(sherpaModel, recentWordsReceiver);
+      lastSessionId++;
+      return openSessionInSherpaProcess(
+        sherpaProcess,
+        lastSessionId,
+        recentWordsReceiver,
+      );
     },
-    unloadModel() {
-      sherpaModel = undefined;
-    },
+    unloadModel: killSherpaProcess,
   };
 }
