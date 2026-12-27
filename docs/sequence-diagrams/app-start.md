@@ -42,5 +42,5 @@ sequenceDiagram
 
 - Preload not shown. It only pass messages through.
 - `par` = parallel. Both parts happen at same time, so step 9 not wait for step 8.
-- Diagram show whisper, the default model. Sherpa load inside main process instead. No server.
+- Diagram show whisper, the default model. Sherpa run in own process too, launched by Electron. It send message when loaded, no polling. In main process, loading would freeze the window.
 - Reader pick other model later? Steps 5 to 8 again, but old model unload first.

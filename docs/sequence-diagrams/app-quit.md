@@ -23,4 +23,4 @@ sequenceDiagram
 ## Notes
 
 - Quit from menu also reach steps 3 and 4.
-- Step 4 is whisper only. Sherpa live inside main process, so it die with app.
+- Sherpa same: step 4 kill its process.

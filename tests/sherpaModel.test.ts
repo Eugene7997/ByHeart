@@ -2,25 +2,18 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readWavSamples } from "../evals/helpers/readWavSamples";
-import { createSherpaRecognizer } from "../src/electron/voice/sherpa/sherpaRecognizer";
+import {
+  loadSherpaModel,
+  openSherpaSession,
+} from "../src/electron/voice/sherpa/sherpaModel";
 import { SPEECH_SAMPLE_RATE } from "../src/electron/voice/speechRecognizer";
 
 const projectRoot = path.join(import.meta.dirname, "..");
 const modelDir = path.join(projectRoot, "resources", "sherpa", "model");
 
-// The recognizer asks Electron where the model folder is.
-vi.mock("electron", () => ({
-  app: {
-    isPackaged: false,
-    getAppPath: () => path.join(import.meta.dirname, ".."),
-  },
-}));
-
-async function recognizeRecording(): Promise<string[]> {
+function recognizeRecording(): string[] {
   const recentWords: string[] = [];
-  const recognizer = createSherpaRecognizer();
-  await recognizer.loadModel();
-  const session = recognizer.openSession({
+  const session = openSherpaSession(loadSherpaModel(modelDir), {
     onRecentWords: (words) => recentWords.push(words),
     onError: vi.fn(),
   });
@@ -53,8 +46,8 @@ async function recognizeRecording(): Promise<string[]> {
 describe.skipIf(!existsSync(modelDir))("Sherpa with the real model", () => {
   let recentWords: string[];
 
-  beforeAll(async () => {
-    recentWords = await recognizeRecording();
+  beforeAll(() => {
+    recentWords = recognizeRecording();
   }, 60_000);
 
   it("hears the words the reader says", () => {

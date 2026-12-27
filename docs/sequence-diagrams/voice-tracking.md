@@ -43,7 +43,7 @@ sequenceDiagram
 4. [speechSessionIpc.ts:41](../../src/electron/voice/speechSessionIpc.ts#L41) Get model, then open session. Main not know which model. Only [selectRecognizer.ts](../../src/electron/voice/selectRecognizer.ts) know.
 5. [micStream.ts:90](../../src/ui/voice/micStream.ts#L90) Sound keep coming in, silence too.
 6. [speechSession.ts:13](../../src/ui/voice/speechSession.ts#L13) Pass it on.
-7. [speechSessionIpc.ts:53](../../src/electron/voice/speechSessionIpc.ts#L53) Model decide what to do with it. See below.
+7. [speechSessionIpc.ts:54](../../src/electron/voice/speechSessionIpc.ts#L54) Model decide what to do with it. See below.
 8. [speechSessionIpc.ts:15](../../src/electron/voice/speechSessionIpc.ts#L15) Only newest words. Can repeat old words.
 9. Same line. Send to main window.
 10. [Teleprompter.tsx:109](../../src/ui/teleprompter/Teleprompter.tsx#L109) Find heard words in script, move position. No match? Stay.
@@ -56,7 +56,7 @@ sequenceDiagram
 ## What each model do with sound
 
 - Whisper cannot stream. [whisperRecognizer.ts:50](../../src/electron/voice/whisper/whisperRecognizer.ts#L50) Keep newest 3 seconds. [whisperRecognizer.ts:59](../../src/electron/voice/whisper/whisperRecognizer.ts#L59) Not silent? Send it to whisper server again and again.
-- Sherpa can stream. [sherpaRecognizer.ts:64](../../src/electron/voice/sherpa/sherpaRecognizer.ts#L64) Decode right away, text grow word by word.
+- Sherpa can stream. [sherpaModel.ts:51](../../src/electron/voice/sherpa/sherpaModel.ts#L51) Decode right away, text grow word by word. Happen in sherpa process, [sherpaRecognizer.ts:104](../../src/electron/voice/sherpa/sherpaRecognizer.ts#L104) only pass sound there.
 
 ## Add new model
 
