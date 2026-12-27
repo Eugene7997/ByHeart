@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SpeechRecognizer } from "../src/electron/voice/speechRecognizer";
-import { createSherpaRecognizer } from "../src/electron/voice/sherpa/sherpaRecognizer";
+import {
+  loadSherpaModel,
+  openSherpaSession as openSessionWithModel,
+} from "../src/electron/voice/sherpa/sherpaModel";
 
 type FakeStream = {
   undecodedWords: string[];
@@ -12,10 +14,6 @@ const fakeSherpa = vi.hoisted(() => ({
   wordsInNextAudio: [] as string[],
   endpointAfterNextAudio: false,
   modelFolderExists: true,
-}));
-
-vi.mock("electron", () => ({
-  app: { isPackaged: false, getAppPath: () => "fake-app" },
 }));
 
 vi.mock("fs", () => ({ existsSync: () => fakeSherpa.modelFolderExists }));
@@ -61,21 +59,16 @@ vi.mock("sherpa-onnx-node", () => {
   return { default: { OnlineRecognizer } };
 });
 
-let recognizer: SpeechRecognizer;
-
-beforeEach(async () => {
+beforeEach(() => {
   fakeSherpa.acceptedAudio = [];
   fakeSherpa.wordsInNextAudio = [];
   fakeSherpa.endpointAfterNextAudio = false;
   fakeSherpa.modelFolderExists = true;
-
-  recognizer = createSherpaRecognizer();
-  await recognizer.loadModel();
 });
 
 function openSherpaSession() {
   const recentWords: string[] = [];
-  const session = recognizer.openSession({
+  const session = openSessionWithModel(loadSherpaModel("fake-model"), {
     onRecentWords: (words) => recentWords.push(words),
     onError: vi.fn(),
   });
@@ -98,24 +91,12 @@ function openSherpaSession() {
 }
 
 describe("Sherpa model loading", () => {
-  it("fails to load when the model folder is missing", async () => {
+  it("fails to load when the model folder is missing", () => {
     fakeSherpa.modelFolderExists = false;
 
-    await expect(createSherpaRecognizer().loadModel()).rejects.toThrow(
+    expect(() => loadSherpaModel("fake-model")).toThrow(
       "No sherpa model found",
     );
-  });
-
-  it("does not open a session before the model loads", () => {
-    recognizer = createSherpaRecognizer();
-
-    expect(openSherpaSession).toThrow("The sherpa model is not loaded yet.");
-  });
-
-  it("does not open a session after the model unloads", () => {
-    recognizer.unloadModel();
-
-    expect(openSherpaSession).toThrow("The sherpa model is not loaded yet.");
   });
 });
 
