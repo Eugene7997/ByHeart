@@ -110,12 +110,14 @@ Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the instal
 
 | Command | Output |
 |---|---|
-| `npm run dist:win` | Windows MSI and portable app |
+| `npm run dist:win` | Windows installer, and a zip that runs without installing |
 | `npm run dist:mac` | macOS DMGs for Apple silicon and Intel |
 | `npm run dist:linux` | Linux AppImage |
 | `npm run dist:dir` | Unpacked app, for testing |
 
 - Building the Windows installer locally needs a Windows PC with the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
+- To use the zip, extract all of it, then run `ByHeart.exe`.
+- The Windows builds are not signed. If SmartScreen warns you, click **More info > Run anyway**.
 - macOS builds are ad-hoc signed, not notarized. On first launch, allow the app in **System Settings > Privacy & Security > Open Anyway**.
 
 ### Architecture

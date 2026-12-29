@@ -25,7 +25,7 @@
   ],
   "icon": "./icon.png",
   "win": {
-    "target": ["msi", "portable"]
+    "target": ["nsis", "zip"]
   },
   "mac": {
     "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
