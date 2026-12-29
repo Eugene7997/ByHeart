@@ -18,7 +18,7 @@ sequenceDiagram
 1. [main.ts:49](../../src/electron/main.ts#L49) Main window gone.
 2. [main.ts:33](../../src/electron/main.ts#L33) Quit whole app. Overlay still open? It close too.
 3. [main.ts:43](../../src/electron/main.ts#L43) Give shortcuts back to other apps.
-4. [main.ts:44](../../src/electron/main.ts#L44) Unload model. For whisper, [whisperServer.ts:193](../../src/electron/voice/whisper/whisperServer.ts#L193) kill server, or it keep running with no app.
+4. [main.ts:44](../../src/electron/main.ts#L44) Unload model. For whisper, [whisperServer.ts:185](../../src/electron/voice/whisper/whisperServer.ts#L185) kill server, or it keep running with no app.
 
 ## Notes
 

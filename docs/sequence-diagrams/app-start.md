@@ -32,7 +32,7 @@ sequenceDiagram
 4. [main.tsx:8](../../src/ui/main.tsx#L8) Same UI code for both windows. This one say main, so show App.
 5. [ModelPicker.tsx:34](../../src/ui/voice/ModelPicker.tsx#L34) Load chosen model early, so Start reading not slow. UI ask, because only UI know the chosen model.
 6. [speechSessionIpc.ts:33](../../src/electron/voice/speechSessionIpc.ts#L33) For whisper, this launch server.
-7. [whisperServer.ts:90](../../src/electron/voice/whisper/whisperServer.ts#L90) Keep asking until server answer. Give up after 30 s, or right away if server die.
+7. [whisperServer.ts:82](../../src/electron/voice/whisper/whisperServer.ts#L82) Keep asking until server answer. Give up after 30 s, or right away if server die.
 8. Picker turn on. Fail? Show error next to picker. Start reading try again.
 9. [ScriptLoader.tsx:27](../../src/ui/scripts/ScriptLoader.tsx#L27) Ask which files allowed.
 10. [scriptIpc.ts:38](../../src/electron/scripts/scriptIpc.ts#L38) Give list. Drag and drop stay off until this arrive.

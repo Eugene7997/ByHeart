@@ -1,0 +1,39 @@
+# Builds the unsigned Windows installer and zip, and keeps them as a workflow artifact.
+# It does not create a GitHub release.
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fetch whisper binaries and model
+        run: npm run setup:whisper
+
+      - name: Fetch sherpa model
+        run: npm run setup:sherpa
+
+      - name: Build installer and zip
+        run: npm run dist:win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ByHeart-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error

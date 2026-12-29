@@ -66,7 +66,6 @@ function overlayAreaAtTopCenter(mainWindow: BrowserWindow): Electron.Rectangle {
   };
 }
 
-// On macOS, apps capturing with ScreenCaptureKit may still see the window.
 function hideFromScreenCapture(window: BrowserWindow) {
   window.setContentProtection(true);
 }
@@ -126,9 +125,9 @@ function sendLineDirectionToOverlay(direction: LineDirection) {
 }
 
 const SHORTCUTS: HiddenModeShortcuts = {
-  next: "CommandOrControl+Alt+Down",
-  previous: "CommandOrControl+Alt+Up",
-  exit: "CommandOrControl+Alt+H",
+  next: "Ctrl+Alt+Down",
+  previous: "Ctrl+Alt+Up",
+  exit: "Ctrl+Alt+H",
 };
 
 function registerShortcutsOrReturnTakenOne(

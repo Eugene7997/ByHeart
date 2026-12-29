@@ -10,22 +10,21 @@
     "dist-react",
     "!node_modules/eld/src/ngrams/{small,medium,large}.js"
   ],
-  "extraResources": [{ "from": "resources/whisper", "to": "whisper" }],
+  "extraResources": [
+    {
+      "from": "resources/whisper/bin",
+      "to": "whisper/bin",
+      "filter": ["**/*", "!whisper-cli*", "!{llama,parakeet,SDL2}.dll"]
+    },
+    {
+      "from": "resources/whisper/models",
+      "to": "whisper/models",
+      "filter": ["ggml-base.en-q5_1.bin"]
+    },
+    { "from": "resources/sherpa", "to": "sherpa" }
+  ],
   "icon": "./icon.png",
   "win": {
-    "target": ["msi", "portable"]
-  },
-  "mac": {
-    "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
-    "category": "public.app-category.productivity",
-    "identity": "-",
-    "hardenedRuntime": false,
-    "extendInfo": {
-      "NSMicrophoneUsageDescription": "ByHeart uses the microphone to transcribe your speech."
-    }
-  },
-  "linux": {
-    "target": "AppImage",
-    "category": "Utility"
+    "target": ["nsis", "zip"]
   }
 }

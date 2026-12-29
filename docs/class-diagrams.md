@@ -30,7 +30,6 @@ flowchart TB
         Teleprompter --> speechSession[speechSession.ts]
         micStream --> worklet[monoPcmTap.worklet.ts]
         Overlay --> lineWrap[lineWrap.ts]
-        Overlay --> formatAccelerator[formatAcceleratorForDisplay.ts]
         scriptMatcher --> splitWords[splitTextIntoWords.ts]
         lineWrap --> splitWords
     end
