@@ -106,7 +106,7 @@ To try another whisper model, run `npm run setup:whisper -- small.en`. ByHeart a
 
 ### Build installers
 
-Run `npm run setup:whisper` first, because the installer bundles `resources/whisper/`. Output goes to `dist/`.
+Run `npm run setup:whisper` first, because the installer bundles whisper. Of the whisper models, only `base.en-q5_1` is bundled. Output goes to `dist/`.
 
 | Command | Output |
 |---|---|

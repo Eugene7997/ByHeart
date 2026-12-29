@@ -10,7 +10,18 @@
     "dist-react",
     "!node_modules/eld/src/ngrams/{small,medium,large}.js"
   ],
-  "extraResources": [{ "from": "resources/whisper", "to": "whisper" }],
+  "extraResources": [
+    {
+      "from": "resources/whisper/bin",
+      "to": "whisper/bin",
+      "filter": ["**/*", "!whisper-cli*", "!{llama,parakeet,SDL2}.dll"]
+    },
+    {
+      "from": "resources/whisper/models",
+      "to": "whisper/models",
+      "filter": ["ggml-base.en-q5_1.bin"]
+    }
+  ],
   "icon": "./icon.png",
   "win": {
     "target": ["msi", "portable"]
