@@ -20,7 +20,8 @@
       "from": "resources/whisper/models",
       "to": "whisper/models",
       "filter": ["ggml-base.en-q5_1.bin"]
-    }
+    },
+    { "from": "resources/sherpa", "to": "sherpa" }
   ],
   "icon": "./icon.png",
   "win": {

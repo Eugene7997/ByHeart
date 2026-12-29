@@ -106,7 +106,7 @@ To try another whisper model, run `npm run setup:whisper -- small.en`. ByHeart a
 
 ### Build installers
 
-Run `npm run setup:whisper` first, because the installer bundles whisper. Of the whisper models, only `base.en-q5_1` is bundled. Output goes to `dist/`.
+Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the installer bundles both models. Of the whisper models, only `base.en-q5_1` is bundled. Output goes to `dist/`.
 
 | Command | Output |
 |---|---|
@@ -115,7 +115,6 @@ Run `npm run setup:whisper` first, because the installer bundles whisper. Of the
 | `npm run dist:linux` | Linux AppImage |
 | `npm run dist:dir` | Unpacked app, for testing |
 
-- The sherpa model is not bundled yet, so installed apps only work with whisper.
 - Building the Windows installer locally needs a Windows PC with the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
 - macOS builds are ad-hoc signed, not notarized. On first launch, allow the app in **System Settings > Privacy & Security > Open Anyway**.
 
