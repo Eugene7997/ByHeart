@@ -115,6 +115,7 @@ Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the instal
 | `npm run dist:linux` | Linux AppImage |
 | `npm run dist:dir` | Unpacked app, for testing |
 
+- On Linux or macOS, build the Windows installer with GitHub Actions. You need write access to the repo. Run `gh workflow run dist-windows.yml --ref your-branch`, then download `ByHeart-windows` from the finished run.
 - Building the Windows installer locally needs a Windows PC with the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
 - To use the zip, extract all of it, then run `ByHeart.exe`.
 - The Windows builds are not signed. If SmartScreen warns you, click **More info > Run anyway**.
