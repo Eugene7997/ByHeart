@@ -15,7 +15,6 @@ const STARTUP_TIMEOUT_MS = 30_000;
 const STARTUP_POLL_MS = 100;
 const STDERR_TAIL_CHARS = 2000;
 const LOCALHOST = "127.0.0.1";
-const HOMEBREW_BIN_DIRS = ["/opt/homebrew/bin", "/usr/local/bin"];
 
 function whisperDir(): string {
   return app.isPackaged
@@ -26,14 +25,7 @@ function whisperDir(): string {
 function findWhisperExecutable(name: string): string {
   const exe = process.platform === "win32" ? `${name}.exe` : name;
   const bundled = path.join(whisperDir(), "bin", exe);
-  if (existsSync(bundled)) return bundled;
-  if (process.platform === "darwin") {
-    const homebrew = HOMEBREW_BIN_DIRS.map((dir) => path.join(dir, exe)).find(
-      existsSync,
-    );
-    if (homebrew) return homebrew;
-  }
-  return exe;
+  return existsSync(bundled) ? bundled : exe;
 }
 
 function modelPath(): string {

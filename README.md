@@ -4,7 +4,7 @@
 
 # ByHeart
 
-**A desktop teleprompter that follows your voice.**
+**A Windows teleprompter that follows your voice.**
 
 Read your script aloud and it keeps up with you. Everything runs on your computer.
 
@@ -15,7 +15,7 @@ Read your script aloud and it keeps up with you. Everything runs on your compute
 ## Why ByHeart?
 
 - **It follows you.** Pause, slow down or speed up. The script moves when you speak, not on a timer.
-- **It stays out of screen share.** Hidden mode shows your script in a thin strip at the top of your screen. Screen share can't see it on Windows and most macOS apps ([details](#known-limitations)).
+- **It stays out of screen share.** Hidden mode shows your script in a thin strip at the top of your screen. Screen share can't see it.
 - **It is private.** Speech recognition works offline. Your voice and your script never leave your computer.
 
 ## Using ByHeart
@@ -41,18 +41,17 @@ Click **Hidden mode**. The main window hides, the overlay appears at the top of 
 
 These shortcuts work while any app is in focus:
 
-| Action | Windows and Linux | macOS |
-|---|---|---|
-| Next line | `Ctrl+Alt+Down` | `Cmd+Alt+Down` |
-| Previous line | `Ctrl+Alt+Up` | `Cmd+Alt+Up` |
-| Leave hidden mode | `Ctrl+Alt+H` | `Cmd+Alt+H` |
+| Action | Shortcut |
+|---|---|
+| Next line | `Ctrl+Alt+Down` |
+| Previous line | `Ctrl+Alt+Up` |
+| Leave hidden mode | `Ctrl+Alt+H` |
 
 Test hidden mode with your own meeting app before an important call.
 
 ### Known limitations
 
-- **Screen share on macOS:** some newer capture apps may still show the overlay.
-- **Screen share on Linux:** the overlay is not hidden from capture.
+- **Windows only:** ByHeart does not support macOS or Linux.
 - **Language:** English only. ByHeart rejects a script that is mostly in another language, but may miss very short ones.
 - **Numbers:** "100" in a script doesn't match "one hundred" spoken aloud. Write numbers as words.
 
@@ -70,7 +69,7 @@ Built with Electron, React, TypeScript and Vite.
 
 ### Quick start
 
-You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.13 or newer (22.x), or 24 and up.
+You need Windows, [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.13 or newer (22.x), or 24 and up.
 
 ```sh
 git clone https://github.com/Eugene7997/ByHeart.git
@@ -81,8 +80,6 @@ npm run dev
 ```
 
 `setup:whisper` downloads [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the `base.en-q5_1` model into `resources/whisper/`.
-
-On macOS, while this repo is private, it also needs the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`.
 
 ### Speech models
 
@@ -111,15 +108,12 @@ Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the instal
 | Command | Output |
 |---|---|
 | `npm run dist:win` | Windows installer, and a zip that runs without installing |
-| `npm run dist:mac` | macOS DMGs for Apple silicon and Intel |
-| `npm run dist:linux` | Linux AppImage |
 | `npm run dist:dir` | Unpacked app, for testing |
 
-- On Linux or macOS, build the Windows installer with GitHub Actions. You need write access to the repo. Run `gh workflow run dist-windows.yml --ref your-branch`, then download `ByHeart-windows` from the finished run.
-- Building the Windows installer locally needs a Windows PC with the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
+- You can also build the installer with GitHub Actions. You need write access to the repo. Run `gh workflow run dist-windows.yml --ref your-branch`, then download `ByHeart-windows` from the finished run.
+- Building the installer locally needs the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
 - To use the zip, extract all of it, then run `ByHeart.exe`.
-- The Windows builds are not signed. If SmartScreen warns you, click **More info > Run anyway**.
-- macOS builds are ad-hoc signed, not notarized. On first launch, allow the app in **System Settings > Privacy & Security > Open Anyway**.
+- The builds are not signed. If SmartScreen warns you, click **More info > Run anyway**.
 
 ### Architecture
 

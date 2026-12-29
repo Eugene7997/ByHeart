@@ -12,7 +12,6 @@ import {
   wrapParagraphsIntoLines,
   type WrappedLine,
 } from "./lineWrap";
-import { formatAcceleratorForDisplay } from "./formatAcceleratorForDisplay";
 import "./Overlay.css";
 
 type WrapConstraints = {
@@ -119,11 +118,9 @@ function Overlay() {
     : 0;
   const finished = lines.length > 0 && current === lastIndex;
 
-  const exitHint = shortcuts
-    ? ` (${formatAcceleratorForDisplay(shortcuts.exit)})`
-    : "";
+  const exitHint = shortcuts ? ` (${shortcuts.exit})` : "";
   const stepHint = shortcuts
-    ? `${formatAcceleratorForDisplay(shortcuts.previous)} / ${formatAcceleratorForDisplay(shortcuts.next)}`
+    ? `${shortcuts.previous} / ${shortcuts.next}`
     : "";
 
   return (
