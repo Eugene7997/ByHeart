@@ -115,6 +115,15 @@ Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the instal
 - To use the zip, extract all of it, then run `ByHeart.exe`.
 - The builds are not signed. If SmartScreen warns you, click **More info > Run anyway**.
 
+### Test the installer
+
+`npm run test:installer` tests the installer and zip from `npm run dist:win` on a clean Windows 11 PC, which is a VM inside Docker. ByHeart follows a recorded voice with both models, and the hidden mode shortcuts are pressed.
+
+- It needs Docker Desktop with the WSL 2 backend, and 6 GB of free memory.
+- The first run downloads and installs Windows, which takes about 20 minutes. Later runs reuse the VM.
+- To delete the VM and its disk, run `npm run test:installer -- --delete-vm`.
+- It does not test a real mic, the SmartScreen warning, or whether screen share can see the overlay.
+
 ### Architecture
 
 ```

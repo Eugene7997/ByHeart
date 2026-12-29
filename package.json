@@ -21,6 +21,7 @@
     "dist:dir": "npm run transpile:electron && npm run build && electron-builder --dir",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:installer": "node scripts/test-windows-installer.mjs",
     "eval": "vitest run --config vitest.evals.config.ts"
   },
   "dependencies": {
