@@ -116,6 +116,7 @@ Run `npm run setup:whisper` first, because the installer bundles whisper. Of the
 | `npm run dist:dir` | Unpacked app, for testing |
 
 - The sherpa model is not bundled yet, so installed apps only work with whisper.
+- Building the Windows installer locally needs a Windows PC with the Visual Studio C++ build tools. `setup:whisper` copies the Visual C++ runtime from them, so ByHeart also works on PCs without it.
 - macOS builds are ad-hoc signed, not notarized. On first launch, allow the app in **System Settings > Privacy & Security > Open Anyway**.
 
 ### Architecture

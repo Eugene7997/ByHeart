@@ -15,6 +15,7 @@ import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
+import { VISUAL_CPP_RUNTIME_DLLS } from "./visualCppRuntimeDlls.mjs";
 
 // Binary build whisper.cpp v1.9.6.
 const WHISPER_BUILD = "b5907";
@@ -136,6 +137,51 @@ async function setupBinary() {
   }
 }
 
+// whisper-server needs the Visual C++ runtime, which a clean Windows PC lacks.
+// Microsoft allows shipping the copies in Visual Studio's Redist folder, but not
+// from preview versions. vswhere leaves those out by default.
+function findVisualCppRuntimeDll(name) {
+  const vswhere = path.join(
+    process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)",
+    "Microsoft Visual Studio",
+    "Installer",
+    "vswhere.exe",
+  );
+  if (!existsSync(vswhere)) return undefined;
+  const pattern = `VC\\Redist\\MSVC\\*\\${process.arch}\\*\\${name}`;
+  const found = execFileSync(
+    vswhere,
+    ["-products", "*", "-utf8", "-find", pattern],
+    { encoding: "utf8" },
+  )
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const redistVersion = (dll) => dll.match(/\\MSVC\\([^\\]+)\\/)?.[1] ?? "";
+  return found
+    .sort((a, b) =>
+      redistVersion(a).localeCompare(redistVersion(b), "en", { numeric: true }),
+    )
+    .at(-1);
+}
+
+function setupVisualCppRuntime() {
+  if (process.platform !== "win32") return;
+  for (const name of VISUAL_CPP_RUNTIME_DLLS) {
+    const dest = path.join(binDir, name);
+    const source = findVisualCppRuntimeDll(name);
+    if (!source) {
+      if (existsSync(dest)) continue;
+      console.warn(
+        `${name} not found. ByHeart may still run on this PC, but you can't build an installer.\n` +
+          `Install the Visual Studio C++ build tools, then run this again.`,
+      );
+      continue;
+    }
+    copyFileSync(source, dest);
+    console.log(`Copied ${name} from ${source}`);
+  }
+}
+
 async function setupModel() {
   const file = `ggml-${model}.bin`;
   const dest = path.join(modelsDir, file);
@@ -149,4 +195,5 @@ async function setupModel() {
 }
 
 await setupBinary();
+setupVisualCppRuntime();
 await setupModel();
