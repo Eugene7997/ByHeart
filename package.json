@@ -1,7 +1,7 @@
 {
   "name": "byheart",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ByHeart desktop app",
   "author": "Eugene",
   "type": "module",
