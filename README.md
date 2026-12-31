@@ -43,6 +43,9 @@ Test hidden mode with your own meeting app before an important call.
 - **Windows only:** ByHeart does not support macOS or Linux.
 - **Language:** English only. ByHeart rejects a script that is mostly in another language, but may miss very short ones.
 - **Numbers:** Some speech models write a spoken number as "100", others as "one hundred". It only matches if your script uses the same form. If a number doesn't match, try the other form.
+- **Skipping ahead:** If you skip more than 7 words at once, voice tracking can lose your place. Step to the right line by hand in hidden mode.
+- **Physical cameras:** Hidden mode only hides the overlay from screen capture software. A separate physical device pointed at your screen, such as a phone or camera, can still film it.
+- **Local access:** While `whisper-server` runs, another program on your computer could send it requests, because it has no login.
 
 ### Troubleshooting
 
