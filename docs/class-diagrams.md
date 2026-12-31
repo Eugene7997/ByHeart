@@ -28,7 +28,8 @@ flowchart TB
         Teleprompter --> scriptMatcher[scriptMatcher.ts]
         Teleprompter --> micStream[micStream.ts]
         Teleprompter --> speechSession[speechSession.ts]
-        micStream --> worklet[monoPcmTap.worklet.ts]
+        micStream --> worklet[monoPcmTap.worklet.ts] --> monoPcmTap[monoPcmTap.ts]
+        micStream --> monoPcmTap
         Overlay --> lineWrap[lineWrap.ts]
         scriptMatcher --> splitWords[splitTextIntoWords.ts]
         lineWrap --> splitWords
@@ -320,7 +321,7 @@ classDiagram
         +mimeTypes string[]
         +label string
         +maxBytes number
-        +parse(data) string
+        +parse(data) string or Promise~string~
     }
     class txtParser {
         <<object>>
@@ -384,6 +385,7 @@ classDiagram
 | ScriptParser, IngestError | [types.ts](../src/electron/scripts/ingestion/types.ts) |
 | txtParser | [parsers/txt.ts](../src/electron/scripts/ingestion/parsers/txt.ts) |
 | scriptBuilder | [scriptBuilder.ts](../src/electron/scripts/ingestion/scriptBuilder.ts) |
+| isClearlyNotEnglish | [isClearlyNotEnglish.ts](../src/electron/scripts/ingestion/isClearlyNotEnglish.ts) |
 | normalize | [normalize.ts](../src/electron/scripts/ingestion/normalize.ts) |
 
 ## Hidden mode
