@@ -1,12 +1,14 @@
 # Builds the unsigned Windows installer and zip, and keeps them as a workflow artifact.
-# It does not create a GitHub release.
+# Pushing a version tag such as v0.1.0 also creates a draft GitHub release.
 name: Build Windows app
 
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -19,7 +21,21 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Check tag matches package.json
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME, but package.json says $version"
+            exit 1
+          fi
+
       - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm test
 
       - name: Fetch whisper binaries and model
         run: npm run setup:whisper
@@ -37,3 +53,10 @@ jobs:
             dist/*.exe
             dist/*.zip
           if-no-files-found: error
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.exe dist/*.zip --draft --verify-tag --generate-notes
