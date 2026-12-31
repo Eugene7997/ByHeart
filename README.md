@@ -4,19 +4,17 @@
 
 # ByHeart
 
-**A Windows teleprompter that follows your voice.**
+**A Windows teleprompter**
 
-Read your script aloud and it keeps up with you. Everything runs on your computer.
-
-[Using ByHeart](#using-byheart) · [Developing ByHeart](#developing-byheart)
+[Using ByHeart](#using-byheart) · [Developing ByHeart](#developing-byheart) · [Architecture](docs/architecture.md)
 
 </div>
 
-## Why ByHeart?
+## Main Features
 
-- **It follows you.** Pause, slow down or speed up. The script moves when you speak, not on a timer.
-- **It stays out of screen share.** Hidden mode shows your script in a thin strip at the top of your screen. Screen share can't see it.
-- **It is private.** Speech recognition works offline. Your voice and your script never leave your computer.
+- **Voice tracking.** The script scrolls and words match as you read aloud. Matches your pace when you pause, slow down, or speed up.
+- **Hidden Overlay.** Hidden mode shows your script in a thin strip at the top of your screen. Screen share can't see it.
+- **Private by design.** Everything runs on your computer, no internet needed. Your voice and script are never uploaded off-site.
 
 ## Using ByHeart
 
@@ -24,22 +22,13 @@ Read your script aloud and it keeps up with you. Everything runs on your compute
 
 There is no public release yet. For now, [run it from source](#quick-start).
 
-### Read your first script
+### Read a script
 
-1. Save your script as a `.txt` file (up to 5 MB).
-2. Drop the file into ByHeart, or click **Open script…**.
-3. Click **Start reading** and allow microphone access if asked.
-4. Read aloud. The script scrolls to your next word.
-
-Click **Stop** to turn the microphone off, or **Reset** to go back to the first word.
-
-ByHeart uses your system default microphone. To use another one, pick it at the bottom of the window before you start reading. ByHeart remembers your choice.
+Open a `.txt` script (up to 5 MB), click **Start reading**, and read aloud.
 
 ### Present with hidden mode
 
-Click **Hidden mode**. The main window hides, the overlay appears at the top of your screen, and voice tracking turns on if it was off. If the microphone fails, the overlay shows a red crossed-out microphone. You can still move through the script with the line shortcuts.
-
-These shortcuts work while any app is in focus:
+Click **Hidden mode** to swap the main window for the overlay. These shortcuts work while any app is in focus:
 
 | Action | Shortcut |
 |---|---|
@@ -53,7 +42,7 @@ Test hidden mode with your own meeting app before an important call.
 
 - **Windows only:** ByHeart does not support macOS or Linux.
 - **Language:** English only. ByHeart rejects a script that is mostly in another language, but may miss very short ones.
-- **Numbers:** "100" in a script doesn't match "one hundred" spoken aloud. Write numbers as words.
+- **Numbers:** Some speech models write a spoken number as "100", others as "one hundred". It only matches if your script uses the same form. If a number doesn't match, try the other form.
 
 ### Troubleshooting
 
@@ -69,17 +58,18 @@ Built with Electron, React, TypeScript and Vite.
 
 ### Quick start
 
-You need Windows, [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.13 or newer (22.x), or 24 and up.
+You need Windows, [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```sh
 git clone https://github.com/Eugene7997/ByHeart.git
 cd ByHeart
 npm install
 npm run setup:whisper
+npm run setup:sherpa # optional
 npm run dev
 ```
 
-`setup:whisper` downloads [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the `base.en-q5_1` model into `resources/whisper/`.
+`setup:whisper` downloads [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the `base.en-q5_1` model into `resources/whisper/`. If it warns about missing Visual C++ DLLs, you can usually ignore it unless you are building an installer.
 
 ### Speech models
 
@@ -97,13 +87,16 @@ To try another whisper model, run `npm run setup:whisper -- small.en`. ByHeart a
 | Command | What it does |
 |---|---|
 | `npm run dev` | Runs Vite and Electron together |
+| `npm test` | Runs the unit tests once |
+| `npm run test:watch` | Reruns the unit tests as you edit |
+| `npm run eval` | Scores voice tracking with the real whisper model. WIP early prototype for wiring setup |
 | `npm run lint` | Runs ESLint |
 | `npm run build` | Type checks and builds the UI |
 | `npm run transpile:electron` | Type checks and compiles the main process |
 
 ### Build installers
 
-Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the installer bundles both models. Of the whisper models, only `base.en-q5_1` is bundled. Output goes to `dist/`.
+Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the installer bundles both models. Of the whisper models, only `base.en-q5_1` is bundled to keep it lean. Output goes to `dist/`.
 
 | Command | Output |
 |---|---|
@@ -117,24 +110,7 @@ Run `npm run setup:whisper` and `npm run setup:sherpa` first, because the instal
 
 ### Architecture
 
-```
-src/
-  electron/          main process
-    hiddenMode/      overlay window and global shortcuts
-    platform/        window loading and IPC security
-    scripts/         ingestion of script files
-    voice/           recognizers (whisper/, sherpa/) and speech session IPC
-  ui/                renderer (React)
-    hiddenMode/      overlay view
-    scripts/         script loading view
-    teleprompter/    script view and the matcher
-    voice/           mic stream and speech session
-  shared/            types used by both sides
-scripts/             speech model setup
-docs/                class and sequence diagrams
-```
-
-Start with [voice tracking](docs/sequence-diagrams/voice-tracking.md), the core of the app. Then see the [class diagrams](docs/class-diagrams.md) and the other [sequence diagrams](docs/sequence-diagrams).
+See the [architecture overview](docs/architecture.md). It explains how ByHeart works, where the code lives, and the decisions behind it.
 
 ### Contributing
 
