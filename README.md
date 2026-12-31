@@ -125,4 +125,6 @@ Found a bug or have an idea? [Open an issue](https://github.com/Eugene7997/ByHea
 
 ## License
 
-Licensed under [Apache 2.0](LICENSE). If you share ByHeart or something built from it, include the credit in [NOTICE](NOTICE).
+ByHeart's own code is licensed under [Apache 2.0](LICENSE).
+
+ByHeart is built with these projects, [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [OpenAI Whisper](https://github.com/openai/whisper), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Electron](https://github.com/electron/electron) and [React](https://github.com/react/react).
