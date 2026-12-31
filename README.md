@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/910e6b37-3d4d-48f3-a7b8-aff48c8a698f
 
 ### Install
 
-There is no public release yet. For now, [run it from source](#quick-start).
+Download the installer from the [latest release](https://github.com/Eugene7997/ByHeart/releases/latest). It isn't signed, so if SmartScreen warns you, click **More info > Run anyway**.
 
 ### Read a script
 
