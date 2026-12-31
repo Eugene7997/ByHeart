@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "ByHeart desktop app",
   "author": "Eugene",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {

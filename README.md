@@ -122,3 +122,7 @@ See the [architecture overview](docs/architecture.md). It explains how ByHeart w
 ### Contributing
 
 Found a bug or have an idea? [Open an issue](https://github.com/Eugene7997/ByHeart/issues). Before opening a pull request, run `npm run lint`, `npm run build` and `npm run transpile:electron`.
+
+## License
+
+Licensed under [Apache 2.0](LICENSE). If you share ByHeart or something built from it, include the credit in [NOTICE](NOTICE).

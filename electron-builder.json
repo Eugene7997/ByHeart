@@ -21,7 +21,9 @@
       "to": "whisper/models",
       "filter": ["ggml-base.en-q5_1.bin"]
     },
-    { "from": "resources/sherpa", "to": "sherpa" }
+    { "from": "resources/sherpa", "to": "sherpa" },
+    { "from": "LICENSE", "to": "LICENSE.txt" },
+    { "from": "NOTICE", "to": "NOTICE.txt" }
   ],
   "icon": "./icon.png",
   "win": {
