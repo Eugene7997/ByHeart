@@ -10,6 +10,10 @@
 
 </div>
 
+## Demo
+
+https://github.com/user-attachments/assets/910e6b37-3d4d-48f3-a7b8-aff48c8a698f
+
 ## Main Features
 
 - **Voice tracking.** The script scrolls and words match as you read aloud. Matches your pace when you pause, slow down, or speed up.
